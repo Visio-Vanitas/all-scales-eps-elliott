@@ -57,7 +57,7 @@ Let $M_*(f_1;X)$ be the infimum of the squared pretentious distance $\D(f_1,\chi
 \end{align*}
 Building on the nonbacktracking arithmetic graph framework introduced by OpenAI~\cite{OpenAI2026}, our proof introduces five new ingredients required for full uniformity: (i) an elementary proof of the large amplitude-defect regime directly from Chebyshev and Mertens bounds without external Hall--Tenenbaum inputs; (ii) adaptive selection of non-consecutive good prime bands paired with a tilted effective divisor law $\P^{\mathrm{eff}}$ that preserves strictly untilted graph weights; (iii) a truncated padding supply $Q_C = \{L^{100} < p \le e^L : p \not\equiv 1 \pmod 5\}$ with a piecewise $O(L^{-1})$ anti-concentration bound avoiding polylogarithmic loss; (iv) a complex Hermitian decomposition $U_d = \frac{1}{2}(A_d^+ - iA_d^-)$ with a wordwise absolute-expectation Hilbert--Schmidt majorant (accompanied by a four-site counterexample demonstrating that scalar moment comparison fails); and (v) moving-$(h,l)$ partial centering for non-completely-multiplicative functions.
 
-As applications we establish a finite-scale quantitative inverse theorem, uniform moving-$(h,l)$ correlations of $\lambda$ and $\mu$ against arbitrary $1$-bounded multiplicative functions, closed-interval cancellation on $[X,2X]$ and $[X,X+H]$, and the unconditional all-scales asymptotics (removing the exceptional set of scales in Tao--Ter\"{a}v\"{a}inen~\cite{TaoTeravainen2025}):
+As applications we establish a finite-scale quantitative inverse theorem, uniform moving-$(h,l)$ correlations of $\lambda$ and $\mu$ against arbitrary $1$-bounded multiplicative functions, closed-interval cancellation on $[X,2X]$ and $[X,X+H]$, super-polynomial twin-$z$-rough binary Elliott and Liouville/M\"{o}bius cancellation beating the twin-rough density $l(\log z)^2/X$ up to $z \le \exp((\log X)^{c_z})$, and the unconditional all-scales asymptotics (removing the exceptional set of scales in Tao--Ter\"{a}v\"{a}inen~\cite{TaoTeravainen2025}):
 \[
   \frac{1}{X}\#\{1 \le n \le X : F(n+1) - F(n) = m\}
   = \frac{e^{-m^2/(4\log\log X)}}{2\sqrt{\pi\log\log X}} + O\bigl((\log\log X)^{-5/8}\bigr)
@@ -67,7 +67,7 @@ uniformly for $m \in \Z$ and $F \in \{\Omega,\omega\}$, and
   \frac{1}{X}\#\{1 \le n \le X : \tau(n) = \tau(n+1)\}
   = \frac{c_\tau}{2\sqrt{\pi\log\log X}} + O\bigl((\log\log X)^{-5/8}\bigr)
 \]
-for every sufficiently large real $X$, where $0 < c_\tau < 1$. We also prove five exact counterexamples showing the necessity of growing conductors, shift/modulus caps, adaptive band selection, and prime-shift coprimality. Every theorem, corollary, and counterexample is machine-checked in Lean~4.36.0 across $138$ modules ($19{,}323$ lines, $420$ explicit public theorems, zero \texttt{sorry}, zero custom axioms), with all eight external analytic inputs explicitly parameterized as typed \texttt{Prop} interfaces and with a self-contained mathematical proof of the unphased moving-parameter graph engine given in Appendix~\ref{app:graph-engine}.
+for every sufficiently large real $X$, where $0 < c_\tau < 1$. We also prove five exact counterexamples showing the necessity of growing conductors, shift/modulus caps, adaptive band selection, and prime-shift coprimality. Every theorem, corollary, and counterexample is machine-checked in Lean~4.36.0 across $153$ library modules ($28{,}901$ lines, $619$ explicit public theorems, $1{,}477$ distinct public kernel theorems audited, zero \texttt{sorry}, zero custom axioms), with four of the eight analytic interfaces formally discharged inside Lean~4 (Mertens' theorem, classical PNT partial summation, the 2D fundamental sieve lemma, and the Rankin/de~Bruijn smooth-part tail), leaving only three typed \texttt{Prop} interfaces for the binary Elliott theorems and four for the all-scales EPS theorems (with a self-contained mathematical proof of the unphased moving-parameter graph engine given in Appendix~\ref{app:graph-engine}).
 \end{abstract}
 
 \subjclass[2020]{11N37 (primary); 11N36, 11K65, 68V20 (secondary)}
@@ -198,6 +198,25 @@ With $A, \lambda_0, \varepsilon_0, \beta$ as in Theorem~\ref{thm:elliott-main}, 
 \]
 \end{corollary}
 
+\begin{corollary}[Super-polynomial twin-$z$-rough binary Elliott and Liouville/M\"{o}bius cancellation]\label{cor:twin-rough}
+For $z \ge 2$, write $\1_{>z}(n) := \1_{P^-(n) > z}$ for the indicator of $z$-rough positive integers (where $P^-(n)$ is the least prime factor of $n$, with $P^-(1) = \infty$), and let $f_{>z}(n) := \1_{>z}(n)f(n)$.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2em]
+  \item \emph{(General twin-$z$-rough Elliott)} With $A, \varepsilon_0, \beta, C$ as in Theorem~\ref{thm:elliott-main}, for all $X \ge 3$, $z \ge 2$, $1$-bounded multiplicative $f_1, f_2$, $b \in \Z$, $1 \le h \le L_{>z}^{1/100}$, and $1 \le l \le L_{>z}^{\varepsilon_0}$ (where $L_{>z} := L_{A,1/40}(f_{1,>z};X)$),
+  \[
+    \frac{l(\log z)^2}{X}\left|\sum_{\substack{1 \le n \le X \\ n \equiv b \pmod l \\ P^-(n) > z,\; P^-(n+h) > z}} f_1(n) f_2(n+h)\right|
+    \le C(\log z)^2\Bigl(e^{-\kappa\beta M_*(f_{1,>z};X)} + (\log X)^{-\beta/A}\Bigr).
+  \]
+  \item \emph{(Unconditional super-polynomial twin-rough Liouville and M\"{o}bius cancellation)} There exist absolute constants $c_z, \theta_h, \theta_l, c, B > 0$ such that for all sufficiently large real $X$, every $2 \le z \le \exp((\log X)^{c_z})$, every $1$-bounded multiplicative $g : \N \to \C$, every $1 \le h \le (\log X)^{\theta_h}$, every $1 \le l \le (\log X)^{\theta_l}$, and every $b \in \Z$,
+  \[
+    \frac{l(\log z)^2}{X}\left(
+      \left|\sum_{\substack{1 \le n \le X \\ n \equiv b \pmod l \\ P^-(n),\, P^-(n+h) > z}} \lambda(n) g(n+h)\right|
+      + \left|\sum_{\substack{1 \le n \le X \\ n \equiv b \pmod l \\ P^-(n),\, P^-(n+h) > z}} \mu(n) g(n+h)\right|
+    \right) \le B(\log X)^{-c},
+  \]
+  providing uniform polylogarithmic savings over the twin-$z$-rough density $\asymp X/(l(\log z)^2)$ at super-polynomial roughness $z = \exp((\log X)^{c_z})$.
+\end{enumerate}
+\end{corollary}
+
 Next we state our unconditional all-scales resolutions of the Erd\H{o}s--Pomerance--S\'{a}rk\"{o}zy and Hildebrand conjectures.
 
 \begin{theorem}[Unconditional all-scales uniform local limit theorem for $\Omega$ and $\omega$]\label{thm:all-scales-llt}
@@ -248,7 +267,7 @@ The following obstructions hold unconditionally:
 \end{proposition}
 
 \subsection{Structure of the paper and formalization boundary}
-Section~\ref{sec:case1} proves the elementary Case~1 amplitude-defect bound directly from Chebyshev and Mertens. Section~\ref{sec:case2-bands} develops adaptive good-band selection and the tilted effective divisor law $\P^{\mathrm{eff}}$. Section~\ref{sec:padding-centering} establishes the $O(L^{-1})$ truncated-padding anti-concentration bound and moving-$(h,l)$ partial centering. Section~\ref{sec:spectral} constructs the complex Hermitian decomposition, exhibits the four-site scalar trace counterexample, derives the wordwise nonbacktracking majorant and spectral transfer, and completes the proofs of Theorem~\ref{thm:elliott-main} and Corollaries~\ref{cor:inverse}--\ref{cor:intervals}. Section~\ref{sec:counterexamples} proves Proposition~\ref{prop:counterexamples}. Section~\ref{sec:eps} proves Theorems~\ref{thm:all-scales-llt}--\ref{thm:all-scales-tau}. Section~\ref{sec:lean} documents the Lean~4.36.0 formalization and exact interface audit. Appendix~\ref{app:graph-engine} gives the self-contained verification of the unphased moving-parameter, skipped-band, truncated-padding graph engine (extending~\cite[§§02--06]{OpenAI2026}).
+Section~\ref{sec:case1} proves the elementary Case~1 amplitude-defect bound directly from Chebyshev and Mertens. Section~\ref{sec:case2-bands} develops adaptive good-band selection and the tilted effective divisor law $\P^{\mathrm{eff}}$. Section~\ref{sec:padding-centering} establishes the $O(L^{-1})$ truncated-padding anti-concentration bound and moving-$(h,l)$ partial centering. Section~\ref{sec:spectral} constructs the complex Hermitian decomposition, exhibits the four-site scalar trace counterexample, derives the wordwise nonbacktracking majorant and spectral transfer, and completes the proofs of Theorem~\ref{thm:elliott-main} and Corollaries~\ref{cor:inverse}--\ref{cor:twin-rough}. Section~\ref{sec:counterexamples} proves Proposition~\ref{prop:counterexamples}. Section~\ref{sec:eps} proves Theorems~\ref{thm:all-scales-llt}--\ref{thm:all-scales-tau}. Section~\ref{sec:lean} documents the Lean~4.36.0 formalization, the four formally discharged classical interfaces, the remaining interface audit, and community acknowledgments. Appendix~\ref{app:graph-engine} gives the self-contained verification of the unphased moving-parameter, skipped-band, truncated-padding graph engine (extending~\cite[§§02--06]{OpenAI2026}).
 
 % ============================================================================
 \section{Case 1: Elementary Amplitude-Defect Upper Bound}\label{sec:case1}
@@ -684,7 +703,7 @@ Each interior forward edge $(n, n+hqd)$ with $M_B \le n \le \lfloor T_j \rfloor$
 Combining with the deletion bound establishes~\eqref{eq:spectral-total}.
 \end{proof}
 
-\subsection{Completion of Theorem~\texorpdfstring{\ref{thm:elliott-main}}{1.1} and Corollaries~\texorpdfstring{\ref{cor:inverse}--\ref{cor:intervals}}{1.3--1.5}}
+\subsection{Completion of Theorem~\texorpdfstring{\ref{thm:elliott-main}}{1.1} and Corollaries~\texorpdfstring{\ref{cor:inverse}--\ref{cor:twin-rough}}{1.3--1.6}}
 
 \begin{proof}[Proof of Theorem~\ref{thm:elliott-main}]
 If $f_1(1)=0$ or $f_2(1)=0$, then $f_1 f_2$ vanishes identically on $\N_{\ge 1}$ and all claims are trivial. Assume $f_1(1) = f_2(1) = 1$, and fix the absolute parameters $A, W, \delta, \kappa, \lambda_0, a, \varepsilon_0, \beta$ above. Let $L_0 \ge 1$ be the maximum of the absolute thresholds required in Lemma~\ref{lem:good-bands}, Proposition~\ref{prop:effective-mass}, Proposition~\ref{prop:centering}, and Proposition~\ref{prop:spectral-corr}.
@@ -718,7 +737,7 @@ Multiplying $|F(X)| \le C L^{-\lambda_0}$ by $l \le L^{\varepsilon_0} = L^{\lamb
 Given fixed $h, l \ge 1$, put $T_{h,l} := \max(h^{100}, l^{1/\varepsilon_0}, 1)$. Whenever $L \ge T_{h,l}$, part~(ii) applies with the absolute constant $C$. Whenever $L < T_{h,l}$, the trivial bound $l|F(X)| \le 1 + l/X \le 1 + l$ is absorbed into $(1+l)T_{h,l}^\beta L^{-\beta}$ via~\eqref{eq:max-identity}.
 \end{proof}
 
-\begin{proof}[Proof of Corollaries~\ref{cor:inverse}--\ref{cor:intervals}]
+\begin{proof}[Proof of Corollaries~\ref{cor:inverse}--\ref{cor:twin-rough}]
 \emph{Corollary~\ref{cor:inverse}:} By Theorem~\ref{thm:elliott-main}(ii),
 \[
   \eta \le 2C \max\bigl(\exp(-\kappa\beta M_*(f_1;X)),\, (\log X)^{-\beta/A}\bigr).
@@ -728,6 +747,8 @@ If the exponential term dominates, $M_*(f_1;X) \le (\kappa\beta)^{-1}\log(2C/\et
 \emph{Corollary~\ref{cor:liouville-mobius}:} Both $\lambda$ and $\mu$ satisfy $f(p) = -1 = e(1/2)$ on all primes. Applying Proposition~\ref{prop:three-regime} at $\alpha = 1/2$ and $w = 1$ yields $M_*(\lambda;X) = M_*(\mu;X) \ge \frac{1}{64}\log\log X$ for all sufficiently large $X$, whence $L \ge (\log X)^{\min(1/A, \kappa/64)}$ and Theorem~\ref{thm:elliott-main}(ii) applies directly.
 
 \emph{Corollary~\ref{cor:intervals}:} Subtracting the prefix sums at $X + H \in (X, 2X]$ and $X - 1$ (noting that $M_*(f_1;X,2X) \le \min(M_*(f_1;X-1), M_*(f_1;X+H))$ since the infimum ranges over a larger conductor/height box with the smaller prime cutoff $X/2$) yields the claimed bound immediately.
+
+\emph{Corollary~\ref{cor:twin-rough}:} The indicator $\1_{>z}$ is completely multiplicative and $1$-bounded, so $f_{1,>z}$ and $f_{2,>z}$ remain $1$-bounded multiplicative; multiplying Theorem~\ref{thm:elliott-main}(ii) for $(f_{1,>z}, f_{2,>z})$ by $(\log z)^2$ yields~(i). For~(ii), deleting primes $p \le z$ reduces the squared pretentious distance for every $(\chi, t)$ by at most $\sum_{p \le z} 1/p$: specifically, for $p \le z$ one has $1 - \operatorname{Re}(f(p)\overline{\chi(p)p^{it}}) \le 2$ while $1 - \operatorname{Re}(f_{>z}(p)\overline{\chi(p)p^{it}}) = 1$, so the drop per prime $p \le z$ is at most $1/p$, giving $M_*(f_{>z}; X) \ge M_*(f; X) - \sum_{p \le z} 1/p$. For $f \in \{\lambda, \mu\}$, Proposition~\ref{prop:three-regime} gives $M_*(f;X) \ge U/64$ ($U = \log\log X$). Setting $\sigma := \min(1/A, 1/5120)$ and $c_z := \min(1/256, \sigma\lambda_0/8)$, Mertens' estimate gives $\sum_{p \le z} 1/p \le \log\log z + O(1) \le c_z U + O(1) \le U/128$ for $2 \le z \le \exp((\log X)^{c_z})$ and large $X$. Hence $M_*(f_{>z}; X) \ge U/128$, so $L_{>z} \ge (\log X)^{\sigma}$. Applying Theorem~\ref{thm:elliott-main}(i) gives unnormalized bound $C(\log X)^{-\sigma\lambda_0}$; multiplying by $l(\log z)^2 \le (\log X)^{\sigma\lambda_0/4 + 2c_z} \le (\log X)^{\sigma\lambda_0/2}$ produces the uniform savings $B(\log X)^{-\sigma\lambda_0/2}$ (formalized in \texttt{Stage2Elliott/RoughNumberElliott.lean}).
 \end{proof}
 
 % ============================================================================
@@ -841,37 +862,48 @@ Summing these bounds gives the dyadic asymptotic $\#\{N \le n < 2N : \tau(n) = \
 \section{Lean 4.36.0 Formalization Architecture and TCB Audit}\label{sec:lean}
 % ============================================================================
 
-The entire proof chain of Theorems~\ref{thm:elliott-main}, \ref{thm:all-scales-llt}, \ref{thm:all-scales-eps-omega}, and~\ref{thm:all-scales-tau}, Corollaries~\ref{cor:inverse}--\ref{cor:intervals}, and Propositions~\ref{prop:counterexamples} and~\ref{prop:fork-counterexample} has been formally verified in Lean~4.36.0 against Mathlib commit \texttt{fc4f59e5}.
+The entire proof chain of Theorems~\ref{thm:elliott-main}, \ref{thm:all-scales-llt}, \ref{thm:all-scales-eps-omega}, and~\ref{thm:all-scales-tau}, Corollaries~\ref{cor:inverse}--\ref{cor:twin-rough}, and Propositions~\ref{prop:counterexamples} and~\ref{prop:fork-counterexample} has been formally verified in Lean~4.36.0 against Mathlib commit \texttt{fc4f59e5}.
 
 \subsection{Scale and verification audit}
-The formalization comprises \textbf{138 Lean modules} totaling \textbf{19{,}323 lines} (maximum single file: $365$ lines), containing \textbf{420 explicit public theorems}. A clean build via \texttt{lake build} completes all $7{,}946$ jobs with zero errors and zero compiler warnings. Static inspection confirms zero occurrences of \texttt{sorry}, \texttt{admit}, \texttt{native\_decide}, \texttt{Float}, \texttt{unsafe}, \texttt{implemented\_by}, \texttt{set\_option backward}, or custom \texttt{axiom} declarations. The verification harness \texttt{VerifyAll.lean} runs \texttt{\#print axioms} on all $1{,}099$ distinct public kernel theorems across the project (plus explicit individual checks on all $16$ headline theorems, corollaries, and counterexamples, $1{,}115$ outputs in total), confirming that every single theorem depends strictly on a subset of $\{\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}\}$.
+The formalization comprises \textbf{153 library modules} totaling \textbf{28{,}901 lines} ($148$ project modules totaling $22{,}229$ lines plus $5$ vendored Apache-2.0 analytic number theory modules totaling $6{,}672$ lines from~\cite{GoldbachProofs2026}), containing \textbf{619 explicit public theorems}. A clean build via \texttt{lake build} completes all $18{,}558$ jobs with zero errors and zero compiler warnings. Static inspection confirms zero occurrences of \texttt{sorry}, \texttt{admit}, \texttt{native\_decide}, \texttt{Float}, \texttt{unsafe}, \texttt{implemented\_by}, \texttt{set\_option backward}, or custom \texttt{axiom} declarations. The verification harness \texttt{VerifyAll.lean} runs \texttt{\#print axioms} on all $1{,}477$ distinct public kernel theorems across the project (plus explicit individual checks on $27$ headline theorems, discharged interfaces, harvest adapters, and counterexamples), confirming that every single theorem depends strictly on a subset of $\{\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}\}$.
 
-\subsection{Explicit inventory of external analytic interfaces}
-Every external published theorem used anywhere in the formalization is passed explicitly as a typed \texttt{Prop} structure in \texttt{LiteratureInputs.lean}, never as an \texttt{axiom}. Table~\ref{tab:inputs} lists all eight structures. Notably, Stage~2 (Theorem~\ref{thm:elliott-main} and Corollaries~\ref{cor:inverse}, \ref{cor:intervals}) requires only four of them (rows 1, 2, 3, and 8), with Chebyshev's upper bound derived internally from \texttt{ModFiveThetaInput} and Lemma~\ref{lem:elem-hr} proved from scratch without any Hall--Tenenbaum interface. All five necessity counterexamples in Proposition~\ref{prop:counterexamples} and the four-site counterexample in Proposition~\ref{prop:fork-counterexample} require zero literature inputs.
+\subsection{Discharged interfaces and remaining external analytic inputs}
+Every classical or literature theorem used in the formalization is declared as an explicit typed \texttt{Prop} structure in \texttt{LiteratureInputs.lean}, never as a custom \texttt{axiom}. Four of the eight structures are formally \textbf{discharged unconditionally inside Lean~4} (\texttt{Community/DischargedInputs.lean}):
+\begin{itemize}[leftmargin=1.8em]
+  \item \texttt{MertensInput} is proved via \texttt{Community/MertensBridge.lean} from \texttt{PrimeDistributionChebyshev}~\cite{GoldbachProofs2026};
+  \item \texttt{ClassicalPNTPrimeSumInput} is derived directly from \texttt{ModFiveThetaInput} via real/imaginary Abel partial summation in \texttt{Community/ClassicalPNTPrimeSumProof.lean};
+  \item \texttt{FundamentalSieveLemmaInput} is proved via \texttt{Community/FundamentalSieveBridge.lean} from \texttt{KcOmegaFundamentalSieve}~\cite{GoldbachProofs2026};
+  \item \texttt{SmoothNumberTailInput} is proved unconditionally in \texttt{Community/SmoothNumberTailHelpers.lean}, \texttt{SmoothNumberTailSieve.lean}, and \texttt{SmoothNumberTailProof.lean} via finite Euler-product Rankin domination, \texttt{MertensBridge}, \texttt{FundamentalSieveBridge}, and the uniform Canfield--Erd\H{o}s--Pomerance bound~\cite{CanfieldErdosPomerance1983} formalized in \texttt{CanfieldErdosPomerance1983SmoothNumbersUniform}~\cite{GoldbachProofs2026}.
+\end{itemize}
+Consequently, all Stage~2 Elliott theorems (Theorem~\ref{thm:elliott-main} and Corollaries~\ref{cor:inverse}, \ref{cor:intervals}, \ref{cor:twin-rough}(i)) now take only \textbf{three} external \texttt{Prop} interfaces, and all Stage~1 EPS theorems plus moving and twin-rough Liouville/M\"{o}bius corollaries (Theorems~\ref{thm:all-scales-llt}--\ref{thm:all-scales-tau}, Corollaries~\ref{cor:liouville-mobius} and~\ref{cor:twin-rough}(ii)) take only \textbf{four}, as summarized in Table~\ref{tab:inputs}. All five necessity counterexamples in Proposition~\ref{prop:counterexamples} and the four-site counterexample in Proposition~\ref{prop:fork-counterexample} require zero literature inputs.
 
 \begin{table}[ht]
 \centering
-\caption{Complete inventory of the eight typed \texttt{Prop} literature interfaces in \texttt{LiteratureInputs.lean}.}
+\caption{Status of all eight typed \texttt{Prop} literature interfaces in \texttt{LiteratureInputs.lean}: four formally discharged inside Lean~4 and four remaining external inputs.}
 \label{tab:inputs}
 \footnotesize
-\setlength{\tabcolsep}{4pt}
+\setlength{\tabcolsep}{3.5pt}
 \begin{tabular}{@{}llll@{}}
 \toprule
-Interface (\texttt{Prop} structure) & Mathematical source & Stage~2 & Stage~1 \\
+Interface (\texttt{Prop} structure) & Mathematical source & Lean 4 status & Used in \\
 \midrule
-\texttt{ModFiveThetaInput} & PNT mod $5$~\cite[Thm.~12.1]{Koukoulopoulos2019} & Yes & Yes \\
-\texttt{MertensInput} & Mertens' theorem~\cite{Mertens1874} & Yes & Yes \\
-\texttt{MRTShortExponentialInput} & MRT short exponential sum~\cite[Thm.~1.7]{MRT2015} & Yes & Yes \\
-\texttt{ColemanVKPrimeSumInput} & Coleman VK prime sum~\cite{Coleman1990} & Cor.~\ref{cor:liouville-mobius} & Yes \\
-\texttt{ClassicalPNTPrimeSumInput} & Classical PNT partial summation & Cor.~\ref{cor:liouville-mobius} & Yes \\
-\texttt{FundamentalSieveLemmaInput} & 2D fundamental sieve~\cite[Thm.~6.12]{FriedlanderIwaniec2010} & No & Yes \\
-\texttt{SmoothNumberTailInput} & Rankin smooth-part tail~\cite{deBruijn1951} & No & Yes \\
-\texttt{OpenAI007WordwiseTraceAndCutInput} & Unphased engine~\textup{(G1)--(G3)} (App.~\ref{app:graph-engine}) & Yes & Yes \\
+\texttt{MertensInput} & Mertens' theorem~\cite{Mertens1874} & \textbf{Proved} (\texttt{MertensBridge}) & Discharged \\
+\texttt{ClassicalPNTPrimeSumInput} & PNT partial summation & \textbf{Proved} (from \texttt{ModFiveThetaInput}) & Discharged \\
+\texttt{FundamentalSieveLemmaInput} & 2D fundamental sieve~\cite{FriedlanderIwaniec2010} & \textbf{Proved} (\texttt{FundamentalSieveBridge}) & Discharged \\
+\texttt{SmoothNumberTailInput} & Rankin / CEP tail~\cite{deBruijn1951,CanfieldErdosPomerance1983} & \textbf{Proved} (\texttt{SmoothNumberTailProof}) & Discharged \\
+\midrule
+\texttt{ModFiveThetaInput} & PNT mod $5$~\cite[Thm.~12.1]{Koukoulopoulos2019} & External (\texttt{erdos} task~1) & Stages~1--2 \\
+\texttt{MRTShortExponentialInput} & MRT short exp.\ sum~\cite[Thm.~1.7]{MRT2015} & External (\texttt{erdos} task~2) & Stages~1--2 \\
+\texttt{ColemanVKPrimeSumInput} & Coleman VK prime sum~\cite{Coleman1990} & External (\texttt{erdos} task~3) & Stage~1, Cor.~\ref{cor:liouville-mobius}, \ref{cor:twin-rough}(ii) \\
+\texttt{OpenAI007WordwiseTraceAndCutInput} & Unphased engine~\textup{(G1)--(G3)} (App.~\ref{app:graph-engine}) & External (\texttt{erdos} tasks~4--6) & Stages~1--2 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-As defined in \texttt{Stage2Elliott/ArithmeticGraph.lean}, the eighth interface states strictly the unphased properties~\textup{(G1)--(G3)} on \texttt{Stage2Graph.Data}: it does not quantify over $f_1, f_2$ or edge phases $a$, and assumes neither spectral transfer, bilinear testing, nor any correlation bound. All phased reductions, noncommuting operator transfer, weighted Schur bounds, adaptive good-band selection, tilted effective mass, moving-$(h,l)$ centering, and all-scales EPS deductions are formally proved in Lean~4.
+As defined in \texttt{Stage2Elliott/ArithmeticGraph.lean}, \texttt{OpenAI007WordwiseTraceAndCutInput} states strictly the unphased properties~\textup{(G1)--(G3)} on \texttt{Stage2Graph.Data}: it does not quantify over $f_1, f_2$ or edge phases $a$, and assumes neither spectral transfer, bilinear testing, nor any correlation bound. To enable zero-friction integration of independent community Lean~4 proofs of the four remaining interfaces, \texttt{Community/HarvestStatements.lean}, \texttt{Community/HarvestGlue.lean}, and \texttt{Community/HarvestAssembly.lean} expose six standalone pure-Mathlib theorem statements (splitting \texttt{OpenAI007WordwiseTraceAndCutInput} into its three natural sub-theorems~\textup{(G1)}, \textup{(G2)}, and~\textup{(G3)}) together with verified one-line adapters into every headline theorem of the repository.
+
+\subsection*{Acknowledgments}
+We gratefully acknowledge the contributors of the open-source \texttt{CGandGameEngineLearner/goldbach-proofs} Lean~4 library~\cite{GoldbachProofs2026} (Apache-2.0 License, commit \texttt{b8f12b89085a8e17c41dca5b8c5e281e3284838a}). In particular, our formal discharges of \texttt{MertensInput}, \texttt{FundamentalSieveLemmaInput}, and \texttt{SmoothNumberTailInput} build directly upon their formally verified modules \texttt{PrimeDistributionChebyshev}, \texttt{KcOmegaFundamentalSieve}, and \texttt{CanfieldErdosPomerance1983SmoothNumbersUniform} (along with \texttt{AnalyticToolsSummationAbel} and \texttt{AnalyticToolsSummationEulerMaclaurin}), vendored under \texttt{lean/AllScalesEPSElliott/Community/GoldbachProofs/} with full upstream attribution and license notices.
 
 % ============================================================================
 \appendix

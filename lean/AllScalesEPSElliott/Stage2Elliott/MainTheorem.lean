@@ -1,5 +1,6 @@
 import AllScalesEPSElliott.Stage2Elliott.SmallDefectRate
 import AllScalesEPSElliott.Stage2Elliott.FixedRate
+import AllScalesEPSElliott.Community.MertensBridge
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -10,11 +11,12 @@ open Real Finset
 noncomputable section
 
 /-- The same global constants support both normalizations and all fixed shifts. -/
-theorem stage2_unnormalized_rate (hθ : ModFiveThetaInput) (hM : MertensInput)
+theorem stage2_unnormalized_rate (hθ : ModFiveThetaInput)
     (hMRT : MRTShortExponentialInput) (h007 : OpenAI007WordwiseTraceAndCutInput) :
     ∃ A ≥ (1000:ℝ), ∃ lam > (0:ℝ), ∃ C > (0:ℝ), lam ≤ 1/100 ∧ ElliottUnnormalizedRate A lam C := by
-  obtain ⟨A,hA,lam,hlam,K,hK,hsmall,H⟩ := small_defect_elliott_estimate hθ hM hMRT h007
-  obtain ⟨C,hC,h⟩ := rate_of_small_defect_estimate hθ hM hA hlam hsmall hK H
+  obtain ⟨A,hA,lam,hlam,K,hK,hsmall,H⟩ :=
+    small_defect_elliott_estimate hθ proved_mertens_input hMRT h007
+  obtain ⟨C,hC,h⟩ := rate_of_small_defect_estimate hθ proved_mertens_input hA hlam hsmall hK H
   exact ⟨A,hA,lam,hlam,C,hC,hsmall,h⟩
 
 /-- Includes the multiplicative function vanishing on every positive integer.
@@ -54,7 +56,7 @@ def elliottError (A κ γ : ℝ) (f : ℕ → ℂ) (X : ℝ) :=
   exp (-κ * γ * elliottMStar f X) + (log X)^(-γ/A)
 
 /-- A common witness for the all-moduli and normalized progression theorems. -/
-theorem uniform_quantitative_binary_elliott_joint (hθ : ModFiveThetaInput) (hM : MertensInput)
+theorem uniform_quantitative_binary_elliott_joint (hθ : ModFiveThetaInput)
     (hMRT : MRTShortExponentialInput) (h007 : OpenAI007WordwiseTraceAndCutInput) :
     ∃ A ≥ (1000:ℝ), ∃ lam > (0:ℝ), ∃ C > (0:ℝ), ∀ X : ℝ, 3 ≤ X →
       ∀ f g : ℕ → ℂ, ElliottMultiplicative f → ElliottMultiplicative g →
@@ -63,7 +65,7 @@ theorem uniform_quantitative_binary_elliott_joint (hθ : ModFiveThetaInput) (hM 
       (1/X)*‖elliottProgressionSum f g X h l b‖ ≤ C * elliottError A (1/40) lam f X ∧
       ((l:ℝ) ≤ L^(lam/4) → (l/X)*‖elliottProgressionSum f g X h l b‖ ≤
         C * elliottError A (1/40) (lam/2) f X) := by
-  obtain ⟨A,hA,lam,hlam,C,hC,_,rate⟩ := stage2_unnormalized_rate hθ hM hMRT h007
+  obtain ⟨A,hA,lam,hlam,C,hC,_,rate⟩ := stage2_unnormalized_rate hθ hMRT h007
   refine ⟨A,hA,lam,hlam,C,hC,?_⟩
   intro X hX f g hf hg h l b L hh hh' hl
   rcases prefix_zero_or_normalized (X:=X) (h:=h) (l:=l) (b:=b) hf hg with hz | ⟨hf,hg⟩
@@ -74,33 +76,33 @@ theorem uniform_quantitative_binary_elliott_joint (hθ : ModFiveThetaInput) (hM 
       (mul_le_mul_of_nonneg_left (elliott_scale_rhs (by linarith) hlam.le f) hC.le),
       fun hcap => normalized_of_uniform_rate (by linarith only [hA]) hlam hC.le rate hX f g hf hg h l b hh hl hh' hcap⟩
 
-theorem uniform_quantitative_binary_elliott_unnormalized (hθ : ModFiveThetaInput) (hM : MertensInput)
+theorem uniform_quantitative_binary_elliott_unnormalized (hθ : ModFiveThetaInput)
     (hMRT : MRTShortExponentialInput) (h007 : OpenAI007WordwiseTraceAndCutInput) :
     ∃ A ≥ (1000:ℝ), ∃ lam > (0:ℝ), ∃ C > (0:ℝ), ∀ X : ℝ, 3 ≤ X →
       ∀ f g : ℕ → ℂ, ElliottMultiplicative f → ElliottMultiplicative g →
       ∀ (h l : ℕ) (b : ℤ), 1 ≤ h → (h:ℝ) ≤ (elliottScaleL A (1/40) f X)^(1/100:ℝ) → 1 ≤ l →
         (1/X)*‖elliottProgressionSum f g X h l b‖ ≤ C*elliottError A (1/40) lam f X := by
-  obtain ⟨A,hA,lam,hlam,C,hC,H⟩ := uniform_quantitative_binary_elliott_joint hθ hM hMRT h007
+  obtain ⟨A,hA,lam,hlam,C,hC,H⟩ := uniform_quantitative_binary_elliott_joint hθ hMRT h007
   exact ⟨A,hA,lam,hlam,C,hC,fun X hx f g hf hg h l b hh hh' hl => (H X hx f g hf hg h l b hh hh' hl).1⟩
 
-theorem uniform_quantitative_binary_elliott_normalized (hθ : ModFiveThetaInput) (hM : MertensInput)
+theorem uniform_quantitative_binary_elliott_normalized (hθ : ModFiveThetaInput)
     (hMRT : MRTShortExponentialInput) (h007 : OpenAI007WordwiseTraceAndCutInput) :
     ∃ A ≥ (1000:ℝ), ∃ ε₀ > (0:ℝ), ∃ β > (0:ℝ), ∃ C > (0:ℝ), ∀ X : ℝ, 3 ≤ X →
       ∀ f g : ℕ → ℂ, ElliottMultiplicative f → ElliottMultiplicative g →
       ∀ (h l : ℕ) (b : ℤ), let L := elliottScaleL A (1/40) f X
       1 ≤ h → (h:ℝ) ≤ L^(1/100:ℝ) → 1 ≤ l → (l:ℝ) ≤ L^ε₀ →
         (l/X)*‖elliottProgressionSum f g X h l b‖ ≤ C*elliottError A (1/40) β f X := by
-  obtain ⟨A,hA,lam,hlam,C,hC,H⟩ := uniform_quantitative_binary_elliott_joint hθ hM hMRT h007
+  obtain ⟨A,hA,lam,hlam,C,hC,H⟩ := uniform_quantitative_binary_elliott_joint hθ hMRT h007
   exact ⟨A,hA,lam/4,by positivity,lam/2,by positivity,C,hC,
     fun X hx f g hf hg h l b hh hh' hl => (H X hx f g hf hg h l b hh hh' hl).2⟩
 
-theorem fixed_h_l_quantitative_binary_elliott (hθ : ModFiveThetaInput) (hM : MertensInput)
+theorem fixed_h_l_quantitative_binary_elliott (hθ : ModFiveThetaInput)
     (hMRT : MRTShortExponentialInput) (h007 : OpenAI007WordwiseTraceAndCutInput) :
     ∃ A ≥ (1000:ℝ), ∃ β > (0:ℝ), ∀ h l : ℕ, 1 ≤ h → 1 ≤ l →
       ∃ C > (0:ℝ), ∀ X : ℝ, 3 ≤ X → ∀ f g : ℕ → ℂ,
       ElliottMultiplicative f → ElliottMultiplicative g → ∀ b : ℤ,
         (l/X)*‖elliottProgressionSum f g X h l b‖ ≤ C*elliottError A (1/40) β f X := by
-  obtain ⟨A,hA,lam,hlam,C,hC,hsm,rate⟩ := stage2_unnormalized_rate hθ hM hMRT h007
+  obtain ⟨A,hA,lam,hlam,C,hC,hsm,rate⟩ := stage2_unnormalized_rate hθ hMRT h007
   refine ⟨A,hA,lam/2,by positivity,?_⟩
   intro h l hh hl
   obtain ⟨K,hK,H⟩ := fixed_h_l_of_rate hA hlam hsm hC rate h l hh hl

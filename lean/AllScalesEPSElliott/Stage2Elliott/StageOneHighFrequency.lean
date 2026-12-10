@@ -1,5 +1,6 @@
 import AllScalesEPSElliott.Stage2Elliott.MainTheorem
 import AllScalesEPSElliott.LowFrequency.TauArithmeticPrefix
+import AllScalesEPSElliott.Community.ClassicalPNTPrimeSumProof
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -223,16 +224,17 @@ private theorem high_frequency_rate_from_normalized {A ε β C : ℝ} (hA : 1000
       _ ≤ 2*L^(-γ) := by linarith only [htr,hXinv]
       _ ≤ B*L^(-γ) := mul_le_mul_of_nonneg_right (le_max_right ..) hz
 
-theorem stage1_high_frequency_from_stage2 (hθ : ModFiveThetaInput) (hM : MertensInput)
-    (hV : ColemanVKPrimeSumInput) (hP : ClassicalPNTPrimeSumInput)
-    (hMRT : MRTShortExponentialInput) (h007 : OpenAI007WordwiseTraceAndCutInput) :
+theorem stage1_high_frequency_from_stage2 (hθ : ModFiveThetaInput)
+    (hV : ColemanVKPrimeSumInput) (hMRT : MRTShortExponentialInput)
+    (h007 : OpenAI007WordwiseTraceAndCutInput) :
     ∃ c > (0:ℝ), ∃ B > (0:ℝ), ∀ᶠ N : ℕ in atTop, let U := log (log N)
       (∀ (mode : PrimeCountMode) (a : ℝ), 1/U^(1/4:ℝ) ≤ |a| → |a| ≤ 1/2 →
         ‖dyadicPhaseCorrelation N mode a‖ ≤ B*exp (-c*sqrt U)) ∧
       tauProgressionEstimate N ⌊U⌋₊ (U^(1/4:ℝ)) (B*N*exp (-c*sqrt U)) := by
-  obtain ⟨A,hA,ε,hε,β,hβ,D,hD,Hnorm⟩ := uniform_quantitative_binary_elliott_normalized hθ hM hMRT h007
+  obtain ⟨A,hA,ε,hε,β,hβ,D,hD,Hnorm⟩ := uniform_quantitative_binary_elliott_normalized hθ hMRT h007
   obtain ⟨lam,hl,C,hC,H⟩ := high_frequency_rate_from_normalized hA hε hβ hD Hnorm
-  exact stage1_high_frequency_of_elliott_rate hM hV hP (by linarith only [hA]) hl hC H
+  exact stage1_high_frequency_of_elliott_rate proved_mertens_input hV
+    (classical_pnt_prime_sum_of_mod_five hθ) (by linarith only [hA]) hl hC H
 
 end
 end AllScalesEPSElliott

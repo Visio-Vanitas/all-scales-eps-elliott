@@ -1,13 +1,15 @@
 # Uniform Quantitative Binary Elliott Correlations and Unconditional All-Scales Erdős–Pomerance–Sárközy Asymptotics
 
 [![Lean 4](https://img.shields.io/badge/Lean-4.36.0-blue.svg)](https://lean-lang.org/)
-[![Modules](https://img.shields.io/badge/Lean-138%20modules%20%7C%2019%2C323%20lines-brightgreen.svg)](lean/AllScalesEPSElliott.lean)
-[![Theorems](https://img.shields.io/badge/Verified-420%20public%20theorems%20%7C%200%20sorry%20%7C%200%20custom%20axioms-brightgreen.svg)](lean/AllScalesEPSElliott/VerifyAll.lean)
+[![Modules](https://img.shields.io/badge/Lean-153%20modules%20%7C%2028%2C901%20lines-brightgreen.svg)](lean/AllScalesEPSElliott.lean)
+[![Theorems](https://img.shields.io/badge/Verified-1%2C477%20kernel%20theorems%20%7C%200%20sorry%20%7C%200%20custom%20axioms-brightgreen.svg)](lean/AllScalesEPSElliott/VerifyAll.lean)
+[![Interfaces](https://img.shields.io/badge/Interfaces-4%2F8%20discharged%20%7C%204%20remaining-informational.svg)](lean/AllScalesEPSElliott/Community/DischargedInputs.lean)
 
 Preprint manuscript ([`paper/main.pdf`](paper/main.pdf), [`paper/main.tex`](paper/main.tex)) and Lean 4.36.0 formalization of:
 1. **Uniform Quantitative Ordinary Binary Elliott Theorem** (`MainTheorem.lean`): scale-uniform bounds for arbitrary $1$-bounded complex multiplicative functions $f_1, f_2$ in arithmetic progressions with moving shift $1 \le h \le L^{1/100}$, moving modulus $1 \le l \le L^{\varepsilon_0}$ (normalized $l/X$) or unrestricted $l \ge 1$ (unnormalized $1/X$), and arbitrary residue $b \in \mathbb{Z}$.
-2. **Unconditional All-Scales Erdős–Pomerance–Sárközy Asymptotics & Uniform Local Limit Theorem** (`AllScalesEPSMain.lean`): unconditional, exception-free real-prefix asymptotics for $\Omega(n)=\Omega(n+1)$, $\omega(n)=\omega(n+1)$, and $\tau(n)=\tau(n+1)$ (with $0 < c_\tau < 1$), together with a uniform local limit theorem for $\Omega(n+1)-\Omega(n)$ and $\omega(n+1)-\omega(n)$ over all $m \in \mathbb{Z}$, all with explicit error $O((\log\log X)^{-5/8})$.
-3. **Corollaries & Sharpness Counterexamples** (`Corollaries.lean`, `NecessityCounterexamples.lean`, `NecessityCRT.lean`): finite-scale quantitative inverse theorem, moving Liouville/Möbius correlations against arbitrary $1$-bounded multiplicative functions, closed-interval cancellation on $[X, 2X]$ and $[X, X+H]$, and five exact zero-input necessity counterexamples.
+2. **Super-Polynomial Twin-$z$-Rough Binary Elliott & Liouville/Möbius Cancellation** (`RoughNumberElliott.lean`): uniform twin-$z$-rough binary Elliott correlations normalized by $l(\log z)^2 / X$, and unconditional polylogarithmic cancellation $(\log X)^{-c}$ over the twin-rough density for $\lambda$ and $\mu$ against arbitrary $1$-bounded multiplicative functions up to super-polynomial roughness $z \le \exp((\log X)^{c_z})$.
+3. **Unconditional All-Scales Erdős–Pomerance–Sárközy Asymptotics & Uniform Local Limit Theorem** (`AllScalesEPSMain.lean`): unconditional, exception-free real-prefix asymptotics for $\Omega(n)=\Omega(n+1)$, $\omega(n)=\omega(n+1)$, and $\tau(n)=\tau(n+1)$ (with $0 < c_\tau < 1$), together with a uniform local limit theorem for $\Omega(n+1)-\Omega(n)$ and $\omega(n+1)-\omega(n)$ over all $m \in \mathbb{Z}$, all with explicit error $O((\log\log X)^{-5/8})$.
+4. **Corollaries & Sharpness Counterexamples** (`Corollaries.lean`, `NecessityCounterexamples.lean`, `NecessityCRT.lean`): finite-scale quantitative inverse theorem, moving Liouville/Möbius correlations against arbitrary $1$-bounded multiplicative functions, closed-interval cancellation on $[X, 2X]$ and $[X, X+H]$, and five exact zero-input necessity counterexamples.
 
 ---
 
@@ -24,10 +26,12 @@ with $\kappa = 1/40$. There exist absolute constants $A \ge 1000$, $\lambda_0 > 
   $$\frac{l}{X}\left|\sum_{\substack{1 \le n \le X \\ n \equiv b \pmod l}} f_1(n) f_2(n+h)\right| \le C\Bigl(e^{-\kappa\beta M_*(f_1; X)} + (\log X)^{-\beta/A}\Bigr).$$
 - **Fixed $(h, l)$ specialization** (`fixed_h_l_quantitative_binary_elliott`): for every fixed $h, l \ge 1$, the normalized estimate holds for all $X \ge 3$ with a constant $C_{h,l} > 0$.
 
-**Corollaries** ([`Stage2Elliott/Corollaries.lean`](lean/AllScalesEPSElliott/Stage2Elliott/Corollaries.lean)):
+**Corollaries** ([`Stage2Elliott/Corollaries.lean`](lean/AllScalesEPSElliott/Stage2Elliott/Corollaries.lean), [`Stage2Elliott/RoughNumberElliott.lean`](lean/AllScalesEPSElliott/Stage2Elliott/RoughNumberElliott.lean)):
 - `uniform_quantitative_inverse_theorem`: correlation $\ge \eta \implies M_*(f_1; X) \le B_1 \log(B_2 / \eta)$.
 - `moving_liouville_mobius_vs_arbitrary_multiplicative`: uniform polylogarithmic decay $(\log X)^{-c}$ for $\lambda(n)g(n+h)$ and $\mu(n)g(n+h)$ against arbitrary $1$-bounded multiplicative $g$, with $1 \le h \le (\log X)^{\theta_h}$, $1 \le l \le (\log X)^{\theta_l}$.
 - `dyadic_and_near_full_interval_elliott`: prefix-subtraction bounds on $[X, 2X]$ and $[X, X+H]$ for $X(\log X)^{-\beta/(2A)} \le H \le X$.
+- `superpolynomial_rough_binary_elliott` & `superpolynomial_rough_liouville_mobius_vs_arbitrary_multiplicative`: writing $P^-(n)$ for the least prime factor of $n$ ($P^-(1) = \infty$), there exist absolute constants $c_z, \theta_h, \theta_l, c, B > 0$ such that uniformly for $2 \le z \le \exp((\log X)^{c_z})$, $1 \le h \le (\log X)^{\theta_h}$, $1 \le l \le (\log X)^{\theta_l}$, $b \in \mathbb{Z}$, and arbitrary $1$-bounded multiplicative $g$,
+  $$\frac{l(\log z)^2}{X}\left(\left|\sum_{\substack{1 \le n \le X,\; n \equiv b \pmod l \\ P^-(n) > z,\; P^-(n+h) > z}} \lambda(n) g(n+h)\right| + \left|\sum_{\substack{1 \le n \le X,\; n \equiv b \pmod l \\ P^-(n) > z,\; P^-(n+h) > z}} \mu(n) g(n+h)\right|\right) \le B(\log X)^{-c}.$$
 - `stage1_high_frequency_from_stage2`: uniform $\exp(-c\sqrt{\log\log N})$ decay for Stage 1 high-frequency phase correlations.
 
 ### 2. Unconditional All-Scales EPS Asymptotics & LLT ([`Assembly/AllScalesEPSMain.lean`](lean/AllScalesEPSElliott/Assembly/AllScalesEPSMain.lean))
@@ -51,32 +55,47 @@ Machine-checked with zero external literature inputs ([`NecessityCounterexamples
 ## Proof Overview
 
 1. **Elementary Case 1 — Large Amplitude Defect** (`Stage2Elliott/ChebyshevElementary.lean`, `ElementaryMean.lean`, `CaseOne.lean`):
-   Derives Chebyshev's bound $\theta(x) \ll x$ directly from `ModFiveThetaInput`, applies prime-power factorization of $\log n$ together with $\log X \le \log n + X/n$ and Mertens' theorem (`MertensInput`) to prove the bounded Halberstam–Richert upper bound (`elementary_halberstam_richert_upper`) from scratch, and closes the regime $\max(\Delta_{f_1}(X), \Delta_{f_2}(X)) \ge \lambda_0\log L$ for all $l \ge 1$ and arbitrary $b \in \mathbb{Z}$.
+   Derives Chebyshev's bound $\theta(x) \ll x$ directly from `ModFiveThetaInput`, applies prime-power factorization of $\log n$ together with $\log X \le \log n + X/n$ and the formally proved Mertens' theorem (`MertensBridge.lean`) to establish the bounded Halberstam–Richert upper bound (`elementary_halberstam_richert_upper`) from scratch, and closes the regime $\max(\Delta_{f_1}(X), \Delta_{f_2}(X)) \ge \lambda_0\log L$ for all $l \ge 1$ and arbitrary $b \in \mathbb{Z}$.
 2. **Case 2 — Adaptive Good-Band Selection & Tilted Effective Mass** (`GoodBandSelection.lean`, `TiltedEffectiveMass.lean`):
    Under $\max(\Delta_{f_1}, \Delta_{f_2}) < \lambda_0\log L$ and $M = \lfloor \delta\log L/(6W) \rfloor \ge 25$, Markov's inequality eliminates at most $M/8$ bad bands; selecting $J = \lfloor M/2 \rfloor$ non-consecutive good bands bounds the Euler-product losses by $S^e V_*^e \ge L^{-11\lambda_0} S V_*$. Tilting only the full-divisibility divisor law $\mathbb{P}^{\mathrm{eff}}$ (with inclusion probabilities $4r_p/(p+4r_p) \le 4/(p+4)$) yields $S_0^e \ge \frac{1}{2}L^{-11\lambda_0} S V_* > 0$ while keeping graph weights $u, S, w, \rho$ untilted.
 3. **Truncated Padding & Moving-$(h, l)$ Centering** (`TruncatedPadding/`, `MovingCenteringAndDivision.lean`):
    Truncates padding to $Q_C = \{L^{100} < p \le e^L : p \not\equiv 1 \pmod 5\}$ so non-completely-multiplicative errors sum to $O(SV_* L^{-98})$, proves exact $O(L^{-1})$ anti-concentration on $Q_C$ via piecewise integration splitting at $|t| = (100\log L)^{-1}$ (`AntiConcentration.lean`), splits deterministic phases $\operatorname{sgn}_0(f_1(dq)f_2(dq)) = a_{d',q} a_z$, and applies rough fourth-moment Fourier estimates + MRT Theorem 1.7 (`MRTShortExponentialInput`) to bound partial centering with explicit $l\sqrt{h}$ and $lh$ budgets.
 4. **Directed Complex Spectral Transfer** (`DirectedSpectral/`, `Stage2Elliott/DirectedGraphCorrelation.lean`, `MatrixTransfer.lean`, `BlockAverage.lean`):
-   Splits forward directed edge operators as $U_d = \frac{1}{2}(A_d^+ - i A_d^-)$, establishes the wordwise absolute-expectation Hilbert--Schmidt majorant (`nonbacktracking_hs_word_bound`, complemented by the four-site counterexample `scalar_trace_comparison_counterexample` in `TraceComparison.lean`), proves the complex Hilbert-space noncommuting transfer lemma (`NoncommutingTransfer.lean`), weighted Schur bounds (`WeightedSchurAndBlocks.lean`), backward padding induction (`PaddingBackwardInduction.lean`), and two-vector block-overlap testing. Dividing by $S_0^e$, handling $l \ge L^{\lambda_0}$ trivially and small $L$ via the exact max identity $L^{-\gamma} = \max((\log X)^{-\gamma/A}, e^{-\kappa\gamma M_*})$, closes Theorem 1.1.
+   Splits forward directed edge operators as $U_d = \frac{1}{2}(A_d^+ - i A_d^-)$, establishes the wordwise absolute-expectation Hilbert–Schmidt majorant (`nonbacktracking_hs_word_bound`, complemented by the four-site counterexample `scalar_trace_comparison_counterexample` in `TraceComparison.lean`), proves the complex Hilbert-space noncommuting transfer lemma (`NoncommutingTransfer.lean`), weighted Schur bounds (`WeightedSchurAndBlocks.lean`), backward padding induction (`PaddingBackwardInduction.lean`), and two-vector block-overlap testing. Dividing by $S_0^e$, handling $l \ge L^{\lambda_0}$ trivially and small $L$ via the exact max identity $L^{-\gamma} = \max((\log X)^{-\gamma/A}, e^{-\kappa\gamma M_*})$, closes Theorem 1.1 and immediately yields the super-polynomial twin-$z$-rough corollary (`RoughNumberElliott.lean`).
 5. **All-Scales EPS & Uniform LLT** (`HighFrequency/ThreeRegimePhaseDistance.lean`, `LowFrequency/`, `Assembly/`):
-   Combines three-regime unconditional phase-distance bounds (`ColemanVKPrimeSumInput`, `ClassicalPNTPrimeSumInput`, `MertensInput`) with Theorem 1.1 to obtain uniform $\exp(-c\sqrt{U})$ high-frequency decay for $\Omega$, $\omega$, and $w$-smooth CRT progressions (`ExactSmoothCRT.lean`). Transfers low frequencies to independent prime-jump models via the two-dimensional fundamental sieve lemma (`FundamentalSieveLemmaInput`), Rankin tail (`SmoothNumberTailInput`), and for $\tau$, exact exponential-moment $\mathbb{E}[d_i^{1/\log w}] \le e^K$ and divisor-moment $\mathbb{E}[\tau(d_i)] \ll \log w$ bounds (`TauArithmeticModelMoment*.lean`), then telescopes exception-free dyadic blocks to all real prefixes $X$ (`DyadicToPrefix.lean`).
+   Combines three-regime unconditional phase-distance bounds (`ColemanVKPrimeSumInput` plus the formally discharged `ClassicalPNTPrimeSumProof.lean` and `MertensBridge.lean`) with Theorem 1.1 to obtain uniform $\exp(-c\sqrt{U})$ high-frequency decay for $\Omega$, $\omega$, and $w$-smooth CRT progressions (`ExactSmoothCRT.lean`). Transfers low frequencies to independent prime-jump models via the formally discharged two-dimensional fundamental sieve lemma (`FundamentalSieveBridge.lean`), formally discharged Rankin/CEP smooth-part tail (`SmoothNumberTailProof.lean`), and for $\tau$, exact exponential-moment $\mathbb{E}[d_i^{1/\log w}] \le e^K$ and divisor-moment $\mathbb{E}[\tau(d_i)] \ll \log w$ bounds (`TauArithmeticModelMoment*.lean`), then telescopes exception-free dyadic blocks to all real prefixes $X$ (`DyadicToPrefix.lean`).
 
 ---
 
-## External Literature Interfaces ([`LiteratureInputs.lean`](lean/AllScalesEPSElliott/LiteratureInputs.lean))
+## Literature Interface Audit (4 Discharged in Lean 4, 4 Remaining)
 
-All eight external published analytic inputs are passed as explicit typed `Prop` structures (`0` custom `axiom` declarations anywhere in the repository). Stage 2 (`MainTheorem.lean`) depends only on interfaces 1, 2, 3, and 8; Stage 1 (`AllScalesEPSMain.lean`) depends on all 8; all 5 necessity counterexamples depend on `0` interfaces.
+Every external published theorem is represented as an explicit typed `Prop` structure in [`LiteratureInputs.lean`](lean/AllScalesEPSElliott/LiteratureInputs.lean) (`0` custom `axiom` declarations anywhere). **Four of the eight structures are now formally proved unconditionally inside Lean 4** ([`Community/DischargedInputs.lean`](lean/AllScalesEPSElliott/Community/DischargedInputs.lean)):
 
-| # | Lean `Prop` Interface | Lean Statement Summary (`LiteratureInputs.lean`) | Corresponding Published Result |
+### Formally Discharged in Lean 4 (4 / 8)
+
+| # | Lean `Prop` Interface | Formal Proof in This Repository | Underlying Published Result |
 |---|---|---|---|
-| 1 | `ModFiveThetaInput` | `∃ c > 0, ∃ B > 0, ∀ᶠ x, ∀ ones : Bool, \|thetaModFive ones x - (if ones then 1/4 else 3/4) * x\| ≤ B * x * exp (-c * √(log x))` | **Prime Number Theorem mod 5**: $\theta(x; 5, a) = \frac{x}{\varphi(5)} + O(x e^{-c\sqrt{\log x}})$, Koukoulopoulos, *The Distribution of Prime Numbers* (2019), Thm. 12.1 (DOI: `10.1090/gsm/203`). |
-| 2 | `MertensInput` | `∃ M, ∃ B > 0, ∀ᶠ x, \|primeMass (primesTo x) - log (log x) - M\| ≤ B / log x` | **Mertens' Theorem**: $\sum_{p \le x} \frac{1}{p} = \log\log x + M + O(1/\log x)$, Mertens (1874), *J. Reine Angew. Math.* 78, 46–62 (DOI: `10.1515/crll.1874.78.46`). |
-| 3 | `MRTShortExponentialInput` | `∃ B > 0, ∀ X H, 10 ≤ H → H ≤ X → ∀ f (1-bdd mult.), ∀ α, ∫_0^X ‖shortSum f α H x‖ ≤ B * H * X * (exp (-mrtDistance f X (mrtQ X H) / 20) + log (log H) / log H + 1 / (log X)^(1/700))` | **MRT Short Exponential Sums**: $\sup_{\alpha} \int_0^X |\sum_{x < n \le x+H} f(n)e(\alpha n)|\,dx \ll HX(e^{-\mathcal{M}(f;X,Q)/20} + \frac{\log\log H}{\log H} + (\log X)^{-1/700})$ with $Q = \min((\log X)^{1/125}, (\log H)^5)$, Matomäki–Radziwiłł–Tao (2015 / `arXiv:1503.05121v3`), Thm. 1.7. |
-| 4 | `ColemanVKPrimeSumInput` | `∃ B > 0, ∀ᶠ X, ∀ q ≤ (log (2*X^2))^(1/125), ∀ χ t, \|t\| ≤ X^2 → (χ ≠ 1 ∨ 2*log (log X) ≤ \|t\|) → ‖∑ p ∈ vkBand X, twistedChar χ t p / p‖ ≤ B` | **Vinogradov–Korobov / Coleman Prime Sum**: $\sum_{\exp((\log X)^{3/4}) \le p \le X/2} \chi(p)p^{it}/p = O(1)$ for $q \le (\log(2X^2))^{1/125}$, $|t| \le X^2$, Coleman (1990), *Mathematika* 37, Thm. 2 (DOI: `10.1112/S0025579300013000`) + Siegel's theorem (cf. Tao–Teräväinen `arXiv:2512.01739v2`, §4.1). |
-| 5 | `ClassicalPNTPrimeSumInput` | `∃ B > 0, ∀ᶠ X, ∀ t, (log X)^(-1/2) ≤ \|t\| → \|t\| < 2*log (log X) → ‖∑ p ∈ pntBand X, archPhase t p / p‖ ≤ B` | **Classical PNT Intermediate-Height Prime Sum**: $\sum_{\exp((\log X)^{1/2}) < p \le X/2} p^{it}/p = O(1)$ for $(\log X)^{-1/2} \le |t| < 2\log\log X$ via PNT + partial summation (cf. `arXiv:2512.01739v2`, §4.1). |
-| 6 | `FundamentalSieveLemmaInput` | `∃ C > 0, ∀ z D X K bad, 2 ≤ z → z < D → 0 < X → (card(bad p) ≤ min 2 (p-1)) → (divisibility remainder ≤ ν) → \|#sifted - X * V\| ≤ C * (X * V * exp (-log D / log z) + D * log D)` | **2D Fundamental Lemma of Sieve Theory**: Friedlander–Iwaniec, *Opera de Cribro* (2010), Thm. 6.12 (DOI: `10.1090/coll/057`), specialized to at most two forbidden classes per prime. |
-| 7 | `SmoothNumberTailInput` | `∃ B > 0, ∃ c > 0, ∀ N z T, 2 ≤ z → z ≤ T → T ≤ N → #{1 ≤ n ≤ N : smoothPart z n > T} ≤ B * N * exp (-c * log T / log z)` | **Rankin / de Bruijn Smooth-Part Tail**: $\#\{1 \le n \le N : n_{\le z} > T\} \ll N \exp(-c\log T / \log z)$, de Bruijn (1951) (DOI: `10.1016/S1385-7258(51)50008-2`; cf. `arXiv:2512.01739v2`, §§4.2, 4.5). |
-| 8 | `OpenAI007WordwiseTraceAndCutInput` | `∃ C₁ C₂ Ccut > 0, ∀ A ≥ max 1000 (C₁+20), ∀ W ≥ 10, ∀ᶠ L, ∀ G : Stage2Graph.Data, G.Admissible A → (∀ j ∈ G.bins, G.wordMoment j ≤ (G.K * (C₂*√W)^G.J)^(2*⌊L⌋₊)) ∧ (∑ j, G.deletedEnvelope j ≤ Ccut * G.S * G.V * (2^G.J * (G.K⁻¹ + L^(-100) + exp (-2*W*G.J)) + exp (-L^(9/10)))) ∧ (truncated site-weight mean ≤ 2 * N * G.S)` | **Unphased Nonbacktracking Wordwise Trace, Cut Envelope, and Truncated Site-Weight Mean**: OpenAI (Sept. 2026, `openai/math` commit `231fff3d`, §§02–06: `q:trace`, `q:cuts`, finite-law comparison via Braverman 2010), stated on the unphased arithmetic graph for truncated $Q_C$, skipped bands, and moving $(h,l)$. Self-contained mathematical proof in [`paper/main.pdf`](paper/main.pdf), Appendix A. |
+| 1 | `MertensInput` | [`Community/MertensBridge.lean`](lean/AllScalesEPSElliott/Community/MertensBridge.lean) (`proved_mertens_input`, via `PrimeDistributionChebyshev`) | Mertens' Theorem (1874), *J. Reine Angew. Math.* 78, 46–62. |
+| 2 | `ClassicalPNTPrimeSumInput` | [`Community/ClassicalPNTPrimeSumProof.lean`](lean/AllScalesEPSElliott/Community/ClassicalPNTPrimeSumProof.lean) (`classical_pnt_prime_sum_of_mod_five`, Abel partial summation from `ModFiveThetaInput`) | Classical PNT intermediate-height prime sum on $(\exp((\log X)^{1/2}), X/2]$. |
+| 3 | `FundamentalSieveLemmaInput` | [`Community/FundamentalSieveBridge.lean`](lean/AllScalesEPSElliott/Community/FundamentalSieveBridge.lean) (`proved_fundamental_sieve_input`, via `KcOmegaFundamentalSieve`) | 2D Fundamental Lemma of Sieve Theory, Friedlander–Iwaniec (2010), Thm. 6.12. |
+| 4 | `SmoothNumberTailInput` | [`Community/SmoothNumberTailHelpers.lean`](lean/AllScalesEPSElliott/Community/SmoothNumberTailHelpers.lean), [`SmoothNumberTailSieve.lean`](lean/AllScalesEPSElliott/Community/SmoothNumberTailSieve.lean), [`SmoothNumberTailProof.lean`](lean/AllScalesEPSElliott/Community/SmoothNumberTailProof.lean) (`proved_smooth_number_tail_input`, via Rankin Euler domination + `CanfieldErdosPomerance1983SmoothNumbersUniform`) | Rankin / de Bruijn (1951) & Canfield–Erdős–Pomerance (1983) smooth-part tail. |
+
+### Remaining External Interfaces (4 / 8) & Community Harvest Tasks
+
+Stage 2 (`MainTheorem.lean`, `superpolynomial_rough_binary_elliott`, `uniform_quantitative_inverse_theorem`, `dyadic_and_near_full_interval_elliott`) now depends on only **3** external interfaces (`ModFiveThetaInput`, `MRTShortExponentialInput`, `OpenAI007WordwiseTraceAndCutInput`). Stage 1 (`AllScalesEPSMain.lean`) and the moving / twin-rough Liouville & Möbius corollaries depend on **4** (`+ ColemanVKPrimeSumInput`).
+
+All 4 remaining interfaces have been decomposed into **6 standalone pure-Mathlib Lean 4 tasks** published live on the Goldbach `erdos` desk, with zero-friction one-line harvest glue verified in [`Community/HarvestStatements.lean`](lean/AllScalesEPSElliott/Community/HarvestStatements.lean), [`Community/HarvestGlue.lean`](lean/AllScalesEPSElliott/Community/HarvestGlue.lean), and [`Community/HarvestAssembly.lean`](lean/AllScalesEPSElliott/Community/HarvestAssembly.lean) (character-for-character matched to the published statements):
+
+| # | Lean `Prop` Interface | Published Result | Live Pure-Mathlib `erdos` Task (`goldbach.tech`) |
+|---|---|---|---|
+| 1 | `ModFiveThetaInput` | PNT mod 5: $\theta(x; 5, a) = \frac{x}{4} + O(xe^{-c\sqrt{\log x}})$, Koukoulopoulos (2019), Thm. 12.1 | [`L-erdos-eps-mod-five-theta`](https://www.goldbach.tech/problems/erdos/?lang=zh&lemma=L-erdos-eps-mod-five-theta) |
+| 2 | `MRTShortExponentialInput` | MRT short exponential sums, Matomäki–Radziwiłł–Tao (2015 / `arXiv:1503.05121v3`), Thm. 1.7 | [`L-erdos-eps-mrt-short-exponential`](https://www.goldbach.tech/problems/erdos/?lang=zh&lemma=L-erdos-eps-mrt-short-exponential) |
+| 3 | `ColemanVKPrimeSumInput` | Vinogradov–Korobov / Coleman prime sum (1990), Thm. 2 + Siegel's theorem | [`L-erdos-eps-coleman-vk-prime-sum`](https://www.goldbach.tech/problems/erdos/?lang=zh&lemma=L-erdos-eps-coleman-vk-prime-sum) |
+| 4a | `OpenAI007WordwiseTraceAndCutInput` (G1) | Unphased nonbacktracking wordwise trace moment (`openai/math` `231fff3d` & Appendix A) | [`L-erdos-eps-oai007-wordwise-trace`](https://www.goldbach.tech/problems/erdos/?lang=zh&lemma=L-erdos-eps-oai007-wordwise-trace) |
+| 4b | `OpenAI007WordwiseTraceAndCutInput` (G2) | Unphased deleted-envelope cut bound (`openai/math` `231fff3d` & Appendix A) | [`L-erdos-eps-oai007-deleted-envelope`](https://www.goldbach.tech/problems/erdos/?lang=zh&lemma=L-erdos-eps-oai007-deleted-envelope) |
+| 4c | `OpenAI007WordwiseTraceAndCutInput` (G3) | Truncated site-weight mean bound (`openai/math` `231fff3d` & Appendix A) | [`L-erdos-eps-oai007-truncated-site-weight`](https://www.goldbach.tech/problems/erdos/?lang=zh&lemma=L-erdos-eps-oai007-truncated-site-weight) |
+
+Once community proofs of these 6 statements are available, importing them into `HarvestAssembly.lean` closes all Stage 2 (`harvest_binary_elliott_joint`, `harvest_superpolynomial_rough_binary_elliott`, `harvest_quantitative_inverse`, `harvest_closed_interval_elliott`) and Stage 1 (`harvest_moving_liouville_mobius`, `harvest_superpolynomial_rough_liouville_mobius`, `harvest_all_scales_eps_bigOmega`, `harvest_all_scales_eps_omega`, `harvest_all_scales_eps_tau`) theorems unconditionally with zero type conversion.
 
 ---
 
@@ -86,6 +105,7 @@ All eight external published analytic inputs are passed as explicit typed `Prop`
 |---|---|---|
 | $\omega(n), \Omega(n), \tau(n)$ | Distinct / total prime factors; divisor count | `omega`, `bigOmega`, `tau` |
 | $n_{\le w}, n_{>w}$ | $w$-smooth and $w$-rough parts of $n$ | `smoothPart w n`, `roughPart w n` |
+| $\mathbf{1}_{>z}(n), f_{>z}(n)$ | $z$-rough indicator ($P^-(n) > z$) and $z$-rough restriction | `roughIndicator z n`, `roughRestrict z f` |
 | $\mathbb{D}(f,g;Z)^2$ | $\sum_{p \le Z}(1 - \operatorname{Re}(f(p)\overline{g(p)}))/p$ | `squaredDistance f g Z` |
 | $M_*(f; X)$ | Infimal pretentious distance ($q \le (\log(2X^2))^{1/125}$, $\|t\| \le X^2$, cutoff $X/2$) | `elliottMStar f X` |
 | $L_{A,\kappa}(f; X)$ | $\min((\log X)^{1/A}, \exp(\kappa M_*(f; X)))$ | `elliottScaleL A κ f X` |
@@ -102,10 +122,10 @@ All eight external published analytic inputs are passed as explicit typed `Prop`
 Toolchain: Lean `v4.36.0` ([`lean-toolchain`](lean-toolchain)), Mathlib commit `fc4f59e5` ([`lake-manifest.json`](lake-manifest.json)).
 
 ```bash
-# 1. Full build (138 modules, 19,323 lines, 7,946 jobs, 0 errors, 0 warnings)
+# 1. Full build (153 library modules, 28,901 lines, 18,558 jobs, 0 errors, 0 warnings)
 lake build
 
-# 2. Exhaustive #print axioms audit (1,099 distinct public kernel theorems + 16 explicit targets = 1,115 checks;
+# 2. Exhaustive #print axioms audit (1,477 distinct public kernel theorems + 27 explicit targets;
 #    every theorem strictly in {propext, Classical.choice, Quot.sound})
 lake env lean lean/AllScalesEPSElliott/VerifyAll.lean
 
@@ -122,26 +142,34 @@ python3 -I -B scripts/verify_stage2_redteam.py
 
 ---
 
+## Acknowledgments
+
+We gratefully acknowledge the contributors of [`CGandGameEngineLearner/goldbach-proofs`](https://github.com/CGandGameEngineLearner/goldbach-proofs) (Apache-2.0 License, commit `b8f12b89085a8e17c41dca5b8c5e281e3284838a`). Our formal discharges of `MertensInput`, `FundamentalSieveLemmaInput`, and `SmoothNumberTailInput` build directly on their formally verified Lean 4 modules `PrimeDistributionChebyshev`, `KcOmegaFundamentalSieve`, and `CanfieldErdosPomerance1983SmoothNumbersUniform` (together with `AnalyticToolsSummationAbel` and `AnalyticToolsSummationEulerMaclaurin`), vendored under [`lean/AllScalesEPSElliott/Community/GoldbachProofs/`](lean/AllScalesEPSElliott/Community/GoldbachProofs/) with full upstream attribution and license preservation.
+
+---
+
 ## Repository Structure
 
 ```text
 ├── paper/
-│   ├── main.tex                          # Complete manuscript (incl. Appendix A unphased engine proof)
+│   ├── main.tex                          # Complete manuscript (incl. twin-rough corollary & Appendix A)
 │   ├── refs.bib                          # Bibliography
-│   └── main.pdf                          # Compiled 23-page PDF
+│   └── main.pdf                          # Compiled PDF
 ├── lean/
-│   ├── AllScalesEPSElliott.lean          # Root library file
+│   ├── AllScalesEPSElliott.lean          # Root library file (153 library modules)
 │   └── AllScalesEPSElliott/
 │       ├── Defs.lean                     # Core definitions
-│       ├── LiteratureInputs.lean         # 8 typed Prop interfaces (0 custom axioms)
+│       ├── LiteratureInputs.lean         # 8 typed Prop interfaces (4 discharged, 4 remaining; 0 custom axioms)
+│       ├── Community/                    # 4 formal discharges, vendored GoldbachProofs (Apache-2.0), & HarvestGlue/Assembly
 │       ├── TruncatedPadding/             # Q_C mass retention, piecewise O(L^-1) anti-concentration, non-coprime errors
 │       ├── DirectedSpectral/             # Hermitian split, 4-site counterexample, wordwise HS bound, noncommuting transfer, Schur, padding induction
 │       ├── HighFrequency/                # 3-regime phase distance, rough box sieve & 4th moment, rough MRT shift correlation
 │       ├── LowFrequency/                 # Real-integer dyadic LLT O(U^-5/8), exact smooth CRT, tau smooth classes & exponential moments
-│       ├── Stage2Elliott/                # Elementary Case 1, good bands, tilted P^eff, moving centering, MainTheorem, Corollaries, 5 counterexamples
+│       ├── Stage2Elliott/                # Elementary Case 1, good bands, tilted P^eff, moving centering, MainTheorem, RoughNumberElliott, Corollaries, 5 counterexamples
 │       ├── Assembly/                     # Dyadic-to-prefix telescoping & AllScalesEPSMain (4 EPS crown theorems)
-│       └── VerifyAll.lean                # Automated kernel axiom verifier across all 1,099 public kernel theorems
+│       └── VerifyAll.lean                # Automated kernel axiom verifier across all 1,477 public kernel theorems
 ├── scripts/
+│   ├── erdos_literature_tasks.json       # Exact 6 pure-Mathlib tasks published on goldbach.tech/problems/erdos/
 │   ├── verify_stage1_math.py             # Stage 1 sanity verifier
 │   └── verify_stage2_redteam.py          # Stage 2 red-team & counterexample verifier
 ├── docs/STAGE1_ALL_SCALES_EPS_PROOF.md   # Stage 1 blueprint

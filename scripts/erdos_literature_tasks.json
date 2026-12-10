@@ -1,0 +1,131 @@
+{
+  "desk": "erdos",
+  "tasks": [
+    {
+      "id": "L-erdos-eps-mod-five-theta",
+      "desk": "erdos",
+      "route_id": "all-scales-eps-elliott",
+      "program": "all-scales-eps-elliott",
+      "role": "lemma",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "imports": [],
+      "source": "Koukoulopoulos, The Distribution of Prime Numbers (2019), Thm. 12.1 (DOI 10.1090/gsm/203)",
+      "statement": "∃ c : ℝ, 0 < c ∧ ∃ B : ℝ, 0 < B ∧\n  Filter.Eventually (fun x : ℝ => ∀ ones : Bool,\n    |(Finset.sum ((Nat.primesLE ⌊x⌋₊).filter (fun p : ℕ => decide (p % 5 = 1) = ones))\n        (fun p : ℕ => Real.log (p : ℝ))) -\n      (if ones then (1 : ℝ) / 4 else (3 : ℝ) / 4) * x| ≤\n      B * x * Real.exp (-c * Real.sqrt (Real.log x))) Filter.atTop",
+      "plain_statement": {
+        "zh": "模 5 素数定理切比雪夫函数 θ(x; 5, a) 经典零点自由区误差界（无条件）",
+        "en": "Unconditional Prime Number Theorem modulo 5 for Chebyshev theta(x; 5, a) with classical zero-free error"
+      },
+      "brief": {
+        "zh": "无条件证明模 5 素数定理的切比雪夫函数估计：存在常数 c > 0, B > 0，使对所有足够大的实数 x，p ≡ 1 (mod 5) 素数对数和与 x/4 之差以及 p ≢ 1 (mod 5) 素数对数和与 3x/4 之差均不超过 B x exp(-c √(log x))。本引理用于无条件闭合全尺度 Erdős–Pomerance–Sárközy 与一致定量二元 Elliott 形式化仓库 https://github.com/Visio-Vanitas/all-scales-eps-elliott（见 Community/HarvestGlue.lean）。",
+        "en": "Prove unconditionally the classical Prime Number Theorem modulo 5 in Chebyshev theta form: ∃ c, B > 0 such that eventually |∑_{p ≤ x, p ≡ 1 (mod 5)} log p - x/4| ≤ B x exp(-c √(log x)) and |∑_{p ≤ x, p ≢ 1 (mod 5)} log p - 3x/4| ≤ B x exp(-c √(log x)). Reference: Koukoulopoulos (2019), Thm. 12.1. Harvested directly by Community/HarvestGlue.lean in https://github.com/Visio-Vanitas/all-scales-eps-elliott."
+      }
+    },
+    {
+      "id": "L-erdos-eps-mrt-short-exponential",
+      "desk": "erdos",
+      "route_id": "all-scales-eps-elliott",
+      "program": "all-scales-eps-elliott",
+      "role": "lemma",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "imports": [],
+      "source": "Matomaki-Radziwill-Tao, An averaged form of Chowla's conjecture, Algebra Number Theory 9 (2015), Thm. 1.7 (arXiv:1503.05121v3)",
+      "statement": "∃ B : ℝ, 0 < B ∧ ∀ (X H : ℝ), 10 ≤ H → H ≤ X → ∀ f : ℕ → ℂ,\n  f 1 = 1 → (∀ n : ℕ, 0 < n → ‖f n‖ ≤ 1) →\n  (∀ a b : ℕ, 0 < a → 0 < b → Nat.Coprime a b → f (a * b) = f a * f b) →\n  ∀ α : ℝ,\n    let Q : ℝ := min ((Real.log X) ^ (1 / 125 : ℝ)) ((Real.log H) ^ 5)\n    let M : ℝ := sInf {v : ℝ | ∃ q : ℕ, 0 < q ∧ (q : ℝ) ≤ Q ∧\n      ∃ χ : DirichletCharacter ℂ q, ∃ t : ℝ, |t| ≤ X ∧\n        v = Finset.sum (Nat.primesLE ⌊X⌋₊) (fun p : ℕ =>\n          (1 - (f p * star (χ (p : ZMod q) *\n            Complex.exp (((t * Real.log (p : ℝ) : ℝ) : ℂ) * Complex.I))).re) / (p : ℝ))}\n    (intervalIntegral (fun x : ℝ => ‖Finset.sum (Finset.Icc (max 1 ⌈x⌉₊) ⌊x + H⌋₊)\n        (fun n : ℕ => f n * Complex.exp (((2 * Real.pi * α * (n : ℤ) : ℝ) : ℂ) * Complex.I))‖)\n      (0 : ℝ) X MeasureTheory.volume) ≤\n      B * H * X * (Real.exp (-M / 20) + Real.log (Real.log H) / Real.log H +\n        1 / (Real.log X) ^ (1 / 700 : ℝ))",
+      "plain_statement": {
+        "zh": "Matomäki–Radziwiłł–Tao (2015) 定理 1.7：短区间扭曲乘性函数指数和的 L1 平均界（无条件）",
+        "en": "Matomaki-Radziwill-Tao (2015) Theorem 1.7: L1-averaged short exponential sums of 1-bounded multiplicative functions"
+      },
+      "brief": {
+        "zh": "无条件证明 Matomäki–Radziwiłł–Tao (arXiv:1503.05121v3) 定理 1.7：对任意 10 ≤ H ≤ X、任意 1-有界乘性函数 f（f(1)=1）与任意实频率 α，短指数和的 L1 积分 ∫_0^X |∑_{x < n ≤ x+H} f(n) e(αn)| dx ≤ B H X (exp(-M/20) + log log H / log H + (log X)^(-1/700))，其中 M 为模 q ≤ min((log X)^(1/125), (log H)^5)、|t| ≤ X 上的最小伪装距离。用于无条件闭合 https://github.com/Visio-Vanitas/all-scales-eps-elliott（见 Community/HarvestGlue.lean）。",
+        "en": "Prove unconditionally Matomaki-Radziwill-Tao (arXiv:1503.05121v3) Theorem 1.7 for L1-averaged short exponential sums of 1-bounded multiplicative functions f at a fixed frequency α with conductor cutoff Q = min((log X)^(1/125), (log H)^5). Harvested directly by Community/HarvestGlue.lean in https://github.com/Visio-Vanitas/all-scales-eps-elliott."
+      }
+    },
+    {
+      "id": "L-erdos-eps-coleman-vk-prime-sum",
+      "desk": "erdos",
+      "route_id": "all-scales-eps-elliott",
+      "program": "all-scales-eps-elliott",
+      "role": "lemma",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "imports": [],
+      "source": "Coleman (1990), Mathematika 37, Thm. 2 (DOI 10.1112/S0025579300013000) + Siegel's theorem (cf. Tao-Teravainen arXiv:2512.01739v2 §4.1)",
+      "statement": "letI := Classical.propDecidable;\n∃ B : ℝ, 0 < B ∧ Filter.Eventually (fun X : ℝ =>\n  ∀ q : ℕ, 0 < q → (q : ℝ) ≤ (Real.log (2 * X ^ 2)) ^ (1 / 125 : ℝ) →\n  ∀ (χ : DirichletCharacter ℂ q) (t : ℝ), |t| ≤ X ^ 2 →\n  χ ≠ 1 ∨ 2 * Real.log (Real.log X) ≤ |t| →\n  ‖Finset.sum ((Nat.primesLE ⌊X / 2⌋₊).filter\n      (fun p : ℕ => Real.exp ((Real.log X) ^ (3 / 4 : ℝ)) ≤ (p : ℝ)))\n    (fun p : ℕ => (χ (p : ZMod q) *\n      Complex.exp (((t * Real.log (p : ℝ) : ℝ) : ℂ) * Complex.I)) / (p : ℂ))‖ ≤ B)\n  Filter.atTop",
+      "plain_statement": {
+        "zh": "Coleman–Vinogradov–Korobov 零点自由区素数和界（q ≤ (log(2X^2))^(1/125), |t| ≤ X^2，无条件）",
+        "en": "Unconditional Coleman-Vinogradov-Korobov prime sum bound on [exp((log X)^(3/4)), X/2]"
+      },
+      "brief": {
+        "zh": "无条件证明：存在常数 B > 0，使对所有足够大的 X、模 1 ≤ q ≤ (log(2X^2))^(1/125) 的任意 Dirichlet 特征 χ 与 |t| ≤ X^2，只要 χ ≠ 1 或 |t| ≥ 2 log log X，就有 |∑_{exp((log X)^(3/4)) ≤ p ≤ X/2} χ(p) p^(it)/p| ≤ B。可由 Coleman (1990) 零点自由区、Siegel 定理与 Perron/分部求和推出（见 Tao–Teräväinen arXiv:2512.01739v2 §4.1）。用于闭合 https://github.com/Visio-Vanitas/all-scales-eps-elliott 的全尺度 EPS 与 Liouville/Möbius 推论。",
+        "en": "Prove unconditionally the O(1) bound for ∑_{exp((log X)^(3/4)) ≤ p ≤ X/2} χ(p) p^(it) / p whenever 1 ≤ q ≤ (log(2X^2))^(1/125), |t| ≤ X^2, and either χ ≠ 1 or |t| ≥ 2 log log X, following Coleman (1990) Thm. 2 + Siegel's theorem (cf. Tao-Teravainen arXiv:2512.01739v2 §4.1). Harvested directly by Community/HarvestGlue.lean in https://github.com/Visio-Vanitas/all-scales-eps-elliott."
+      }
+    },
+    {
+      "id": "L-erdos-eps-oai007-wordwise-trace",
+      "desk": "erdos",
+      "route_id": "all-scales-eps-elliott",
+      "program": "all-scales-eps-elliott",
+      "role": "lemma",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "imports": [],
+      "source": "OpenAI (Sept. 2026), openai/math commit 231fff3d §§04-06 + Appendix A of https://github.com/Visio-Vanitas/all-scales-eps-elliott (paper/main.pdf)",
+      "statement": "letI := Classical.propDecidable;\n∃ C₁ : ℝ, 0 < C₁ ∧ ∃ C₂ : ℝ, 0 < C₂ ∧\n  ∀ A : ℝ, 1000 ≤ A → C₁ + 20 < A → ∀ W : ℝ, 10 ≤ W →\n  Filter.Eventually (fun L : ℝ =>\n    ∀ (X : ℝ) (J : ℕ) (bands : Fin J → Finset ℕ) (Q : Finset ℕ) (h l : ℕ) (b : ℤ),\n    let P : Finset ℕ := Finset.univ.biUnion bands\n    let D : Finset ℕ := (Finset.univ : Finset ((i : Fin J) → bands i)).image\n      (fun t => Finset.prod Finset.univ (fun i => (t i : ℕ)))\n    let η : ℝ := Real.exp (-(J : ℝ))\n    let K : ℝ := Real.exp (4 * (J : ℝ))\n    let bins : Finset ℕ := Finset.Icc 0 ⌊100 * L / η⌋₊\n    let T : ℕ → ℝ := fun j => X * Real.exp ((j : ℝ) * η)\n    let M : ℕ := ⌈Real.exp (103 * L)⌉₊\n    let padProd : Finset ℕ → ℕ := fun q => Finset.prod q (fun p => p)\n    let binPairs : ℕ → Finset (ℕ × ℕ) := fun j =>\n      (D ×ˢ (Q.powerset.image padProd)).filter (fun x =>\n        let y := Real.log ((x.1 * x.2 : ℕ) : ℝ)\n        (x.2.primeFactors.card : ℝ) ≤ 100 * Real.log L ∧\n          (j : ℝ) * η ≤ y ∧ y < ((j + 1 : ℕ) : ℝ) * η)\n    let deg : Finset ℕ → ℤ → ℕ := fun R n => (R.filter (fun p : ℕ => (p : ℤ) ∣ n)).card\n    let siteW : ℤ → ℝ := fun n => (5 : ℝ) ^ deg Q n\n    let uW : ℕ → ℝ := fun q => (4 : ℝ) ^ q.primeFactors.card\n    let cent : ℕ → ℤ → ℝ := fun d n =>\n      Finset.prod d.primeFactors (fun p => (if (p : ℤ) ∣ n then (1 : ℝ) else 0) - (p : ℝ)⁻¹)\n    let disp : Bool × (ℕ × ℕ) → ℤ := fun s =>\n      (if s.1 then 1 else -1) * (h : ℤ) * (s.2.2 : ℤ) * (s.2.1 : ℤ)\n    let revWalk : List (Bool × (ℕ × ℕ)) → List (Bool × (ℕ × ℕ)) := fun w =>\n      w.reverse.map (fun s => (!s.1, s.2))\n    let fwdProhib : List (Bool × (ℕ × ℕ)) → Prop := fun w =>\n      3 ≤ w.length ∧ w.length ≤ ⌊L ^ (1 / 10 : ℝ)⌋₊ ∧\n      (∀ i : ℕ, ∀ hi : i + 1 < w.length, (w[i]'(Nat.lt_of_succ_lt hi)).2.1 ≠ (w[i + 1]'hi).2.1) ∧\n      (∀ p ∈ P, ∀ i j k : Fin w.length, i ≤ j → j ≤ k →\n        p ∣ w[i].2.1 → p ∣ w[k].2.1 → p ∣ w[j].2.1) ∧\n      ∃ (first last : Bool × (ℕ × ℕ)), w.head? = some first ∧ w.getLast? = some last ∧\n        ∃ p ∈ first.2.1.primeFactors, ¬p ∣ last.2.1 ∧\n          ∃ a : ℕ, 0 < a ∧ a + 1 < w.length ∧ (p : ℤ) ∣ ((w.drop a).map disp).sum\n    let rare : ℕ → ℤ → Prop := fun j n =>\n      ∃ w : List (Bool × (ℕ × ℕ)), fwdProhib w ∧\n        (∀ v : List (Bool × (ℕ × ℕ)), List.IsInfix v w → v.length < w.length →\n          ¬fwdProhib v ∧ ¬fwdProhib (revWalk v)) ∧\n        ∀ i : Fin w.length, w[i].2 ∈ binPairs j ∧\n          ((w[i].2.1 * w[i].2.2 : ℕ) : ℤ) ∣ n + ((w.take i.val).map disp).sum\n    let dens : ℕ → ℕ → ℤ → ℝ := fun j d n =>\n      Finset.sum (Finset.univ : Finset ↥Q.powerset) (fun q =>\n        let x := Real.log ((padProd q.val * d : ℕ) : ℝ)\n        if (∀ p ∈ q.val, (p : ℤ) ∣ n) ∧ (j : ℝ) * η ≤ x ∧ x < ((j + 1 : ℕ) : ℝ) * η\n        then (4 : ℝ) ^ q.val.card / (5 : ℝ) ^ deg Q n else 0)\n    let tKeep : ℕ → ℕ → ℤ → Prop := fun j d n =>\n      (deg Q n : ℝ) ≤ 400 * Real.log L ∧ dens j d n ≤ K / L ∧ ¬rare j n\n    (1 ≤ L ∧ Real.exp (L ^ A) ≤ X ∧ 1 ≤ h ∧ (h : ℝ) ≤ L ^ (1 / 100 : ℝ) ∧\n      1 ≤ l ∧ (l : ℝ) ≤ Real.exp L ∧\n      Q = (Nat.primesLE ⌊Real.exp L⌋₊).filter (fun p : ℕ => L ^ (100 : ℕ) < (p : ℝ) ∧ p % 5 ≠ 1) ∧\n      (∀ p ∈ Q ∪ P, Nat.Coprime p (l * h)) ∧\n      (∀ i i' : Fin J, i ≠ i' → Disjoint (bands i) (bands i')) ∧\n      1 ≤ J ∧ (J : ℝ) ≤ Real.log L / (1200 * W) ∧\n      (∀ i : Fin J, let mass := Finset.sum (bands i) (fun p => (p : ℝ)⁻¹); W ≤ mass ∧ mass ≤ 2 * W) ∧\n      ∃ Y : Fin J → ℝ, (Finset.sum Finset.univ Y) < 2 * L ∧ ∀ i : Fin J, ∀ p ∈ bands i,\n        Nat.Prime p ∧ p % 5 = 1 ∧ L ^ (199 / 200 : ℝ) ≤ Real.log (p : ℝ) ∧\n        Real.log (p : ℝ) ≤ Y i ∧ Real.log (p : ℝ) ≤ L) →\n    ∀ j ∈ bins,\n      let k : ℕ := ⌊L⌋₊\n      let N : ℕ := ⌊T j⌋₊\n      let fwdEdge : ℕ → ↥(binPairs j) → Matrix (Fin M) (Fin M) ℂ := fun t e i i' =>\n        let n : ℕ := t + i.val + 1\n        let n' : ℕ := t + i'.val + 1\n        let d : ℕ := e.val.1\n        let q : ℕ := e.val.2\n        if n' = n + h * q * d ∧ q ∣ n ∧ Int.ModEq (l : ℤ) (n : ℤ) (b * (q : ℤ) * (d : ℤ)) ∧\n            tKeep j d (n : ℤ) ∧ tKeep j d (n' : ℤ) then\n          ((L * uW q * cent d (n : ℤ) / Real.sqrt (siteW (n : ℤ) * siteW (n' : ℤ)) : ℝ) : ℂ)\n        else 0\n      let lbl : ↥(binPairs j) → ↥D := fun e =>\n        ⟨e.val.1, (Finset.mem_product.mp (Finset.mem_filter.mp e.property).1).1⟩\n      let nbStep : ↥D → Matrix (Fin M) (Fin M) ℂ → Matrix (↥D × Fin M) (↥D × Fin M) ℂ :=\n        fun la edge a c => if a.1 ≠ c.1 ∧ c.1 = la then edge a.2 c.2 else 0\n      let B : ℕ → ↥(binPairs j) ⊕ ↥(binPairs j) → Matrix (↥D × Fin M) (↥D × Fin M) ℂ := fun t =>\n        Sum.elim (fun e => nbStep (lbl e) (fwdEdge t e))\n          (fun e => nbStep (lbl e) (fwdEdge t e).conjTranspose)\n      let wordOp : ℕ → (Fin k → ↥(binPairs j) ⊕ ↥(binPairs j)) →\n          Matrix (↥D × Fin M) (↥D × Fin M) ℂ := fun t w =>\n        (List.ofFn (fun r : Fin k => B t (w r))).prod\n      Finset.sum (Finset.univ : Finset (↥D × Fin M)) (fun i =>\n        Finset.sum (Finset.univ : Finset (↥D × Fin M)) (fun i' =>\n          Finset.sum (Finset.univ : Finset (Fin k → ↥(binPairs j) ⊕ ↥(binPairs j))) (fun w =>\n            Finset.sum (Finset.univ : Finset (Fin k → ↥(binPairs j) ⊕ ↥(binPairs j))) (fun v =>\n              ‖Finset.sum (Finset.range N) (fun t =>\n                (((N : ℝ)⁻¹ : ℝ) : ℂ) * (wordOp t w i i' * star (wordOp t v i i')))‖)))) ≤\n        (K * (C₂ * Real.sqrt W) ^ J) ^ (2 * k))\n    Filter.atTop",
+      "plain_statement": {
+        "zh": "无相位非回溯算术图逐词迹矩界（截断填充 Q_C、跳带与移动参数 h, l 一致版）",
+        "en": "Uniform unphased nonbacktracking wordwise trace moment bound for truncated padding Q_C, skipped bands, and moving (h, l)"
+      },
+      "brief": {
+        "zh": "无条件证明无相位算术图在截断填充素数集 Q_C = {L^100 < p ≤ e^L : p ≢ 1 (mod 5)}、任意非连续好素数带与移动移位/模数 1 ≤ h ≤ L^(1/100)、1 ≤ l ≤ e^L 下的逐词绝对期望 Hilbert–Schmidt 矩上界 wordMoment(j) ≤ (K (C_2 √W)^J)^(2⌊L⌋)。完整自包含数学证明见仓库 https://github.com/Visio-Vanitas/all-scales-eps-elliott 中 paper/main.pdf 附录 A（Step 1, 3, 4），并对应 OpenAI 007 (231fff3d) §§04–06。本引理被 Community/HarvestGlue.lean 直接收割。",
+        "en": "Prove unconditionally the uniform unphased nonbacktracking wordwise moment bound wordMoment(j) ≤ (K (C_2 √W)^J)^(2⌊L⌋) for truncated padding Q_C, arbitrary non-consecutive good bands, and moving parameters 1 ≤ h ≤ L^(1/100), 1 ≤ l ≤ e^L (coprime to P ∪ Q_C). Complete self-contained mathematical proof is in Appendix A (Steps 1, 3, 4) of paper/main.pdf in https://github.com/Visio-Vanitas/all-scales-eps-elliott (extending OpenAI 2026, commit 231fff3d, §§04-06). Harvested directly by Community/HarvestGlue.lean."
+      }
+    },
+    {
+      "id": "L-erdos-eps-oai007-deleted-envelope",
+      "desk": "erdos",
+      "route_id": "all-scales-eps-elliott",
+      "program": "all-scales-eps-elliott",
+      "role": "lemma",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "imports": [],
+      "source": "OpenAI (Sept. 2026), openai/math commit 231fff3d §§02-03 + Appendix A Step 2 of https://github.com/Visio-Vanitas/all-scales-eps-elliott (paper/main.pdf)",
+      "statement": "letI := Classical.propDecidable;\n∃ C₁ : ℝ, 0 < C₁ ∧ ∃ Ccut : ℝ, 0 < Ccut ∧\n  ∀ A : ℝ, 1000 ≤ A → C₁ + 20 < A → ∀ W : ℝ, 10 ≤ W →\n  Filter.Eventually (fun L : ℝ =>\n    ∀ (X : ℝ) (J : ℕ) (bands : Fin J → Finset ℕ) (Q : Finset ℕ) (h l : ℕ) (b : ℤ),\n    let P : Finset ℕ := Finset.univ.biUnion bands\n    let D : Finset ℕ := (Finset.univ : Finset ((i : Fin J) → bands i)).image\n      (fun t => Finset.prod Finset.univ (fun i => (t i : ℕ)))\n    let η : ℝ := Real.exp (-(J : ℝ))\n    let K : ℝ := Real.exp (4 * (J : ℝ))\n    let V : ℝ := Finset.prod Finset.univ (fun i : Fin J => Finset.sum (bands i) (fun p => (p : ℝ)⁻¹))\n    let S : ℝ := Finset.prod Q (fun p => 1 + 4 / (p : ℝ))\n    let bins : Finset ℕ := Finset.Icc 0 ⌊100 * L / η⌋₊\n    let T : ℕ → ℝ := fun j => X * Real.exp ((j : ℝ) * η)\n    let padProd : Finset ℕ → ℕ := fun q => Finset.prod q (fun p => p)\n    let binPairs : ℕ → Finset (ℕ × ℕ) := fun j =>\n      (D ×ˢ (Q.powerset.image padProd)).filter (fun x =>\n        let y := Real.log ((x.1 * x.2 : ℕ) : ℝ)\n        (x.2.primeFactors.card : ℝ) ≤ 100 * Real.log L ∧\n          (j : ℝ) * η ≤ y ∧ y < ((j + 1 : ℕ) : ℝ) * η)\n    let deg : Finset ℕ → ℤ → ℕ := fun R n => (R.filter (fun p : ℕ => (p : ℤ) ∣ n)).card\n    let uW : ℕ → ℝ := fun q => (4 : ℝ) ^ q.primeFactors.card\n    let env : ℕ → ℤ → ℝ := fun d n =>\n      Finset.prod d.primeFactors (fun p => (if (p : ℤ) ∣ n then (1 : ℝ) else 0) + (p : ℝ)⁻¹)\n    let disp : Bool × (ℕ × ℕ) → ℤ := fun s =>\n      (if s.1 then 1 else -1) * (h : ℤ) * (s.2.2 : ℤ) * (s.2.1 : ℤ)\n    let revWalk : List (Bool × (ℕ × ℕ)) → List (Bool × (ℕ × ℕ)) := fun w =>\n      w.reverse.map (fun s => (!s.1, s.2))\n    let fwdProhib : List (Bool × (ℕ × ℕ)) → Prop := fun w =>\n      3 ≤ w.length ∧ w.length ≤ ⌊L ^ (1 / 10 : ℝ)⌋₊ ∧\n      (∀ i : ℕ, ∀ hi : i + 1 < w.length, (w[i]'(Nat.lt_of_succ_lt hi)).2.1 ≠ (w[i + 1]'hi).2.1) ∧\n      (∀ p ∈ P, ∀ i j k : Fin w.length, i ≤ j → j ≤ k →\n        p ∣ w[i].2.1 → p ∣ w[k].2.1 → p ∣ w[j].2.1) ∧\n      ∃ (first last : Bool × (ℕ × ℕ)), w.head? = some first ∧ w.getLast? = some last ∧\n        ∃ p ∈ first.2.1.primeFactors, ¬p ∣ last.2.1 ∧\n          ∃ a : ℕ, 0 < a ∧ a + 1 < w.length ∧ (p : ℤ) ∣ ((w.drop a).map disp).sum\n    let rare : ℕ → ℤ → Prop := fun j n =>\n      ∃ w : List (Bool × (ℕ × ℕ)), fwdProhib w ∧\n        (∀ v : List (Bool × (ℕ × ℕ)), List.IsInfix v w → v.length < w.length →\n          ¬fwdProhib v ∧ ¬fwdProhib (revWalk v)) ∧\n        ∀ i : Fin w.length, w[i].2 ∈ binPairs j ∧\n          ((w[i].2.1 * w[i].2.2 : ℕ) : ℤ) ∣ n + ((w.take i.val).map disp).sum\n    let dens : ℕ → ℕ → ℤ → ℝ := fun j d n =>\n      Finset.sum (Finset.univ : Finset ↥Q.powerset) (fun q =>\n        let x := Real.log ((padProd q.val * d : ℕ) : ℝ)\n        if (∀ p ∈ q.val, (p : ℤ) ∣ n) ∧ (j : ℝ) * η ≤ x ∧ x < ((j + 1 : ℕ) : ℝ) * η\n        then (4 : ℝ) ^ q.val.card / (5 : ℝ) ^ deg Q n else 0)\n    let keep : ℕ → ℕ → ℤ → Prop := fun j d n =>\n      ((deg Q n : ℝ) ≤ 400 * Real.log L ∧ dens j d n ≤ K / L ∧ ¬rare j n) ∧\n        (deg P n : ℝ) ≤ 6 * W * (J : ℝ)\n    (1 ≤ L ∧ Real.exp (L ^ A) ≤ X ∧ 1 ≤ h ∧ (h : ℝ) ≤ L ^ (1 / 100 : ℝ) ∧\n      1 ≤ l ∧ (l : ℝ) ≤ Real.exp L ∧\n      Q = (Nat.primesLE ⌊Real.exp L⌋₊).filter (fun p : ℕ => L ^ (100 : ℕ) < (p : ℝ) ∧ p % 5 ≠ 1) ∧\n      (∀ p ∈ Q ∪ P, Nat.Coprime p (l * h)) ∧\n      (∀ i i' : Fin J, i ≠ i' → Disjoint (bands i) (bands i')) ∧\n      1 ≤ J ∧ (J : ℝ) ≤ Real.log L / (1200 * W) ∧\n      (∀ i : Fin J, let mass := Finset.sum (bands i) (fun p => (p : ℝ)⁻¹); W ≤ mass ∧ mass ≤ 2 * W) ∧\n      ∃ Y : Fin J → ℝ, (Finset.sum Finset.univ Y) < 2 * L ∧ ∀ i : Fin J, ∀ p ∈ bands i,\n        Nat.Prime p ∧ p % 5 = 1 ∧ L ^ (199 / 200 : ℝ) ≤ Real.log (p : ℝ) ∧\n        Real.log (p : ℝ) ≤ Y i ∧ Real.log (p : ℝ) ≤ L) →\n    (Finset.sum bins (fun j =>\n      (T j)⁻¹ * Finset.sum (Finset.Icc 1 ⌊T j⌋₊) (fun n =>\n        Finset.sum (binPairs j) (fun e =>\n          if e.2 ∣ n ∧ ¬(keep j e.1 (n : ℤ) ∧ keep j e.1 ((n + h * e.2 * e.1 : ℕ) : ℤ))\n          then uW e.2 * env e.1 (n : ℤ) else 0)))) ≤\n      Ccut * S * V * (2 ^ J * (K⁻¹ + L ^ (-100 : ℝ) + Real.exp (-2 * W * (J : ℝ))) +\n        Real.exp (-(L ^ (9 / 10 : ℝ)))))\n    Filter.atTop",
+      "plain_statement": {
+        "zh": "无相位算术图删除边包络总和界（截断填充 Q_C、跳带与移动参数 h, l 一致版）",
+        "en": "Uniform unphased deleted-edge envelope bound for truncated padding Q_C, skipped bands, and moving (h, l)"
+      },
+      "brief": {
+        "zh": "无条件证明无相位算术图在截断填充素数集 Q_C、任意非连续好素数带与移动 (h, l) 下的删除边包络总和界 ∑_j deletedEnvelope(j) ≤ C_cut S V (2^J (K^(-1) + L^(-100) + e^(-2WJ)) + e^(-L^(9/10)))。四类删除原因（高 Q_C 度、高填充密度、高 P 度与稀有禁止路径点）的完整数学证明见 https://github.com/Visio-Vanitas/all-scales-eps-elliott 中 paper/main.pdf 附录 A Step 2。本引理被 Community/HarvestGlue.lean 直接收割。",
+        "en": "Prove unconditionally the uniform unphased deleted-edge envelope bound ∑_j deletedEnvelope(j) ≤ C_cut S V (2^J (K^(-1) + L^(-100) + e^(-2WJ)) + e^(-L^(9/10))) for truncated padding Q_C, skipped bands, and moving (h, l). Complete self-contained proof is in Appendix A Step 2 of paper/main.pdf in https://github.com/Visio-Vanitas/all-scales-eps-elliott (extending OpenAI 2026, commit 231fff3d, §§02-03). Harvested directly by Community/HarvestGlue.lean."
+      }
+    },
+    {
+      "id": "L-erdos-eps-oai007-truncated-site-weight",
+      "desk": "erdos",
+      "route_id": "all-scales-eps-elliott",
+      "program": "all-scales-eps-elliott",
+      "role": "lemma",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "imports": [],
+      "source": "OpenAI (Sept. 2026), openai/math commit 231fff3d §02 + Appendix A Step 1 of https://github.com/Visio-Vanitas/all-scales-eps-elliott (paper/main.pdf)",
+      "statement": "letI := Classical.propDecidable;\n∃ C₁ : ℝ, 0 < C₁ ∧ ∀ A : ℝ, 1000 ≤ A → C₁ + 20 < A →\n  Filter.Eventually (fun L : ℝ =>\n    let Q : Finset ℕ := (Nat.primesLE ⌊Real.exp L⌋₊).filter\n      (fun p : ℕ => L ^ (100 : ℕ) < (p : ℝ) ∧ p % 5 ≠ 1)\n    let S : ℝ := Finset.prod Q (fun p : ℕ => 1 + 4 / (p : ℝ))\n    ∀ (N a : ℕ), Real.exp (L ^ A) - 1 ≤ (N : ℝ) →\n      (Finset.sum (Finset.range N) (fun t : ℕ =>\n        let deg : ℕ := (Q.filter (fun p : ℕ => (p : ℤ) ∣ ((t + a + 1 : ℕ) : ℤ))).card\n        if (deg : ℝ) ≤ 400 * Real.log L then (5 : ℝ) ^ deg else 0)) ≤ 2 * (N : ℝ) * S)\n    Filter.atTop",
+      "plain_statement": {
+        "zh": "平移区间上截断站点权重 5^(deg_Q(n)) 的初等均值上界（≤ 2 N S，无条件）",
+        "en": "Elementary mean bound for truncated site weights 5^(deg_Q(t+a+1)) on shifted intervals (≤ 2 N S)"
+      },
+      "brief": {
+        "zh": "无条件证明平移区间上截断站点权重均值上界：对 Q = {L^100 < p ≤ e^L : p ≢ 1 (mod 5)}、S = ∏_{p ∈ Q} (1 + 4/p) 及任意 N ≥ e^(L^A) - 1（A ≥ max(1000, C_1 + 20)）与任意平移 a，有 ∑_{t < N} 1_{deg_Q(t+a+1) ≤ 400 log L} · 5^(deg_Q(t+a+1)) ≤ 2 N S。提示：按 5^k = ∑_{R ⊆ Q, |R| ≤ D, (∏ R) | n} 4^|R| 展开，主项 ≤ N S，余项 ≤ (4|Q|+1)^D ≤ e^(500 L log L) ≪ N ≤ N S，用初等组合即可在 30 行内闭合。本引理被 Community/HarvestGlue.lean 直接收割。",
+        "en": "Prove unconditionally that for Q = {L^100 < p ≤ e^L : p ≢ 1 (mod 5)}, S = ∏_{p ∈ Q} (1 + 4/p), A ≥ max(1000, C_1 + 20), sufficiently large L, and all N ≥ exp(L^A) - 1 and a ∈ ℕ, ∑_{t < N} 1_{deg_Q(t+a+1) ≤ 400 log L} · 5^(deg_Q(t+a+1)) ≤ 2 N S. Elementary hint: expand 5^k = ∑_{R ⊆ Q, |R| ≤ ⌊400 log L⌋, (∏ R) | n} 4^|R|; the main term is ≤ N S and the divisor-count error is ≤ (4|Q|+1)^(400 log L) ≪ exp(L^A) - 1 ≤ N ≤ N S. Harvested directly by Community/HarvestGlue.lean in https://github.com/Visio-Vanitas/all-scales-eps-elliott."
+      }
+    }
+  ]
+}
