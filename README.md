@@ -1,15 +1,20 @@
 # Uniform Quantitative Binary Elliott Correlations and Unconditional All-Scales Erdős–Pomerance–Sárközy Asymptotics
 
 [![Lean 4](https://img.shields.io/badge/Lean-4.36.0-blue.svg)](https://lean-lang.org/)
-[![Modules](https://img.shields.io/badge/Lean-153%20modules%20%7C%2028%2C901%20lines-brightgreen.svg)](lean/AllScalesEPSElliott.lean)
-[![Theorems](https://img.shields.io/badge/Verified-1%2C477%20kernel%20theorems%20%7C%200%20sorry%20%7C%200%20custom%20axioms-brightgreen.svg)](lean/AllScalesEPSElliott/VerifyAll.lean)
+[![Modules](https://img.shields.io/badge/Lean-196%20modules%20%7C%2043%2C441%20lines-brightgreen.svg)](lean/AllScalesEPSElliott.lean)
+[![Theorems](https://img.shields.io/badge/Verified-2%2C332%20kernel%20theorems%20%7C%200%20sorry%20%7C%200%20custom%20axioms-brightgreen.svg)](lean/AllScalesEPSElliott/VerifyAll.lean)
 [![Interfaces](https://img.shields.io/badge/Interfaces-4%2F8%20discharged%20%7C%204%20remaining-informational.svg)](lean/AllScalesEPSElliott/Community/DischargedInputs.lean)
 
 Preprint manuscript ([`paper/main.pdf`](paper/main.pdf), [`paper/main.tex`](paper/main.tex)) and Lean 4.36.0 formalization of:
-1. **Uniform Quantitative Ordinary Binary Elliott Theorem** (`MainTheorem.lean`): scale-uniform bounds for arbitrary $1$-bounded complex multiplicative functions $f_1, f_2$ in arithmetic progressions with moving shift $1 \le h \le L^{1/100}$, moving modulus $1 \le l \le L^{\varepsilon_0}$ (normalized $l/X$) or unrestricted $l \ge 1$ (unnormalized $1/X$), and arbitrary residue $b \in \mathbb{Z}$.
+1. **Uniform Quantitative Ordinary Binary Elliott Theorem & Two-Sided Symmetry** (`MainTheorem.lean`, `SymmetricElliott.lean`): scale-uniform bounds for arbitrary $1$-bounded complex multiplicative functions $f_1, f_2$ in arithmetic progressions with moving shift $1 \le h \le L^{1/100}$, moving modulus $1 \le l \le L^{\varepsilon_0}$ (normalized $l/X$) or unrestricted $l \ge 1$ (unnormalized $1/X$), arbitrary residue $b \in \mathbb{Z}$, and symmetric non-pretentiousness on either $f_1$ or $f_2$.
 2. **Super-Polynomial Twin-$z$-Rough Binary Elliott & Liouville/Möbius Cancellation** (`RoughNumberElliott.lean`): uniform twin-$z$-rough binary Elliott correlations normalized by $l(\log z)^2 / X$, and unconditional polylogarithmic cancellation $(\log X)^{-c}$ over the twin-rough density for $\lambda$ and $\mu$ against arbitrary $1$-bounded multiplicative functions up to super-polynomial roughness $z \le \exp((\log X)^{c_z})$.
 3. **Unconditional All-Scales Erdős–Pomerance–Sárközy Asymptotics & Uniform Local Limit Theorem** (`AllScalesEPSMain.lean`): unconditional, exception-free real-prefix asymptotics for $\Omega(n)=\Omega(n+1)$, $\omega(n)=\omega(n+1)$, and $\tau(n)=\tau(n+1)$ (with $0 < c_\tau < 1$), together with a uniform local limit theorem for $\Omega(n+1)-\Omega(n)$ and $\omega(n+1)-\omega(n)$ over all $m \in \mathbb{Z}$, all with explicit error $O((\log\log X)^{-5/8})$.
-4. **Corollaries & Sharpness Counterexamples** (`Corollaries.lean`, `NecessityCounterexamples.lean`, `NecessityCRT.lean`): finite-scale quantitative inverse theorem, moving Liouville/Möbius correlations against arbitrary $1$-bounded multiplicative functions, closed-interval cancellation on $[X, 2X]$ and $[X, X+H]$, and five exact zero-input necessity counterexamples.
+4. **All-Scales Two-Point Application Sweep** (`Applications/`): zero-new-interface upgrades of classical 2016–2026 logarithmic-density-1 theorems to all scales with explicit rates:
+   - **Joint Mod-$(q_1, q_2)$ Equidistribution & All 4 Liouville/Möbius Sign Patterns** (`SignPatternsAndModQ.lean`, `MobiusSignPatterns.lean`) on `[1, X]` and near-full closed intervals `[X, X + H]` ($X(\log X)^{-c_0} \le H \le X$) with moving $h \le (\log X)^{\theta_h}$ and AP $n \equiv b \pmod l$, $l \le (\log X)^{\theta_l}$.
+   - **All-Scales $k$-Fold Piltz Divisor $d_k(n) = d_k(n+h)$ on APs** (`PiltzDivisorEPS.lean`, `ShiftedPiltzDivisorEPS.lean`) for every $k \ge 2$ (prime or composite), $h, l \ge 1$, $b \in \mathbb{Z}$ with $0 < c_{d_k}(h; l, b) < 1$ and error $O_{k,h,l}((\log\log X)^{-5/8})$.
+   - **Moving-Shift AP $\omega$ LLT & Shifted AP $\Omega$ LLT** (`ShiftedOmegaLLT.lean`, `ShiftedBigOmegaLLT.lean`): uniform over $1 \le h \le \exp(c_h\sqrt{\log\log X})$ for $\omega(n+h)-\omega(n)$ and fixed $(h, l, b)$ for $\Omega(n+h)-\Omega(n)$, both with $O((\log\log X)^{-5/8})$.
+   - **All-Scales 2D Joint Erdős–Kac LLT** (`Joint2DPrefixLLT.lean`): all 4 pairs $(F_1(n), F_2(n+1)) \in \{\Omega, \omega\}^2$, uniformly in $(k_1, k_2) \in \mathbb{Z}^2$ with explicit rate $O((\log\log X)^{-9/8})$ (upgrading Andreevski `arXiv:2610.28328` to all scales).
+5. **Corollaries & Sharpness Counterexamples** (`Corollaries.lean`, `NecessityCounterexamples.lean`, `NecessityCRT.lean`): finite-scale quantitative inverse theorem, moving Liouville/Möbius correlations against arbitrary $1$-bounded multiplicative functions, closed-interval cancellation on $[X, 2X]$ and $[X, X+H]$, and five exact zero-input necessity counterexamples.
 
 ---
 
@@ -42,7 +47,19 @@ Writing $U = \log\log X$, there exists an absolute constant $K > 0$ such that fo
 - **EPS–Hildebrand Asymptotic for $\tau$** (`all_scales_eps_tau`): $0 < c_\tau < 1$ and
   $$\left|\frac{1}{X}\#\{1 \le n \le X : \tau(n) = \tau(n+1)\} - \frac{c_\tau}{2\sqrt{\pi U}}\right| \le \frac{K}{U^{5/8}}.$$
 
-### 3. Five Zero-Input Necessity Counterexamples
+### 3. All-Scales Two-Point Sweep ([`Stage2Elliott/SymmetricElliott.lean`](lean/AllScalesEPSElliott/Stage2Elliott/SymmetricElliott.lean), [`Applications/`](lean/AllScalesEPSElliott/Applications/))
+All 11 theorems below require **zero additional external interfaces** beyond the 3 (Stage 2) / 4 (Stage 1) existing `Prop` inputs:
+- **Symmetric Two-Sided Stage 2** (`uniform_quantitative_binary_elliott_symmetric`, `dyadic_and_near_full_interval_elliott_symmetric`): normalized prefix and closed near-full interval decay placing non-pretentiousness on either $f_1$ or $f_2$.
+- **Joint Mod-$(q_1, q_2)$ Equidistribution** (`all_scales_joint_mod_q_equidistribution`, `all_scales_prime_count_mod_q`): for general integer additive functions $F_1, F_2$ with coprime prime residues $c_i \bmod q_i$ (and all 4 pairs of $(\Omega, \omega)$), uniformly on $[1, X]$ and near-full closed intervals $[X, X+H]$ ($X(\log X)^{-c_0} \le H \le X$) over moving $1 \le h \le (\log X)^{\theta_h}$ and AP $n \equiv b \pmod l$ ($1 \le l \le (\log X)^{\theta_l}$):
+  $$\left|\frac{l}{Y}\#\{n \in I_Y : n \equiv b \pmod l,\; F_1(n) \equiv a_1 \pmod{q_1},\; F_2(n+h) \equiv a_2 \pmod{q_2}\} - \frac{1}{q_1 q_2}\right| \le B(\log X)^{-c}.$$
+- **All 4 Liouville & Möbius Sign Patterns** (`all_scales_liouville_sign_patterns`, `all_scales_mobius_sign_patterns`): for all $(\varepsilon_1, \varepsilon_2) \in \{-1, 1\}^2$, moving $h \le (\log X)^{\theta_h}$, AP $l \le (\log X)^{\theta_l}$, on both $[1, X]$ and $[X, X+H]$ ($X(\log X)^{-c_0} \le H \le X$), densities $1/4 + O((\log X)^{-c})$ for $(\lambda(n),\lambda(n+h))$ and $\delta_{\mathrm{sqf}}(h; l, b)/4 + O((\log X)^{-c})$ for $(\mu(n),\mu(n+h))$ with $\delta_{\mathrm{sqf}}(h; 1, 0) \ge 1/100$ for all $h \ge 1$.
+- **All-Scales $k$-Fold Piltz Divisor on APs** (`all_scales_eps_piltz_divisor`, `all_scales_shifted_ap_piltz_divisor`): for EVERY integer $k \ge 2$ (prime or composite), shift $h \ge 1$, modulus $l \ge 1$, and residue $b \in \mathbb{Z}$, with $0 < c_{d_k}(h; l, b) < 1$ ($c_{d_2}(1; 1, 0) = c_\tau$):
+  $$\left|\frac{l}{X}\#\{1 \le n \le X : n \equiv b \pmod l,\; d_k(n) = d_k(n+h)\} - \frac{c_{d_k}(h; l, b)}{2\sqrt{\pi U}}\right| \le \frac{K}{U^{5/8}}.$$
+- **Moving-Shift AP $\omega$ LLT & Shifted AP $\Omega$ LLT** (`all_scales_moving_shift_omega_llt`, `all_scales_shifted_ap_bigOmega_llt`): for every fixed progression $n \equiv b \pmod l$, uniformly over $1 \le h \le \exp(c_h\sqrt{U})$ and all $m \in \mathbb{Z}$ for $\omega(n+h)-\omega(n)$, and for every fixed $(h, l, b)$ and all $m \in \mathbb{Z}$ for $\Omega(n+h)-\Omega(n)$, with explicit error $O(U^{-5/8})$.
+- **All-Scales 2D Joint Erdős–Kac LLT** (`all_scales_2d_joint_llt`): for all 4 pairs $(F_1, F_2) \in \{\Omega, \omega\}^2$, uniformly over all $(k_1, k_2) \in \mathbb{Z}^2$ and all sufficiently large $X$ (removing the exceptional scales of Andreevski `arXiv:2610.28328`):
+  $$\left|\frac{1}{X}\#\{1 \le n \le X : F_1(n) = k_1,\; F_2(n+1) = k_2\} - \frac{e^{-((k_1-U)^2 + (k_2-U)^2)/(2U)}}{2\pi U}\right| \le \frac{K}{U^{9/8}}.$$
+
+### 4. Five Zero-Input Necessity Counterexamples
 Machine-checked with zero external literature inputs ([`NecessityCounterexamples.lean`](lean/AllScalesEPSElliott/Stage2Elliott/NecessityCounterexamples.lean), [`NecessityCRT.lean`](lean/AllScalesEPSElliott/Stage2Elliott/NecessityCRT.lean)):
 - `legendre_complete_shifted_sum_neg_one`: $\sum_{a \in \mathbb{Z}/r\mathbb{Z}} \psi_r(a)\psi_r(a+h) = -1$ ($r \nmid h$) or $r-1$ ($r \mid h$).
 - `primorial_no_loss_ap_counterexample`: $l = \prod_{p \le y} p$, $g = \mathbf{1}_{\gcd(n,l)=1}$, $b = 1$ yields normalized AP mean $1$ with defect $\Delta_g(X) \ge \sum_{p \le y} 1/p$.
@@ -64,6 +81,8 @@ Machine-checked with zero external literature inputs ([`NecessityCounterexamples
    Splits forward directed edge operators as $U_d = \frac{1}{2}(A_d^+ - i A_d^-)$, establishes the wordwise absolute-expectation Hilbert–Schmidt majorant (`nonbacktracking_hs_word_bound`, complemented by the four-site counterexample `scalar_trace_comparison_counterexample` in `TraceComparison.lean`), proves the complex Hilbert-space noncommuting transfer lemma (`NoncommutingTransfer.lean`), weighted Schur bounds (`WeightedSchurAndBlocks.lean`), backward padding induction (`PaddingBackwardInduction.lean`), and two-vector block-overlap testing. Dividing by $S_0^e$, handling $l \ge L^{\lambda_0}$ trivially and small $L$ via the exact max identity $L^{-\gamma} = \max((\log X)^{-\gamma/A}, e^{-\kappa\gamma M_*})$, closes Theorem 1.1 and immediately yields the super-polynomial twin-$z$-rough corollary (`RoughNumberElliott.lean`).
 5. **All-Scales EPS & Uniform LLT** (`HighFrequency/ThreeRegimePhaseDistance.lean`, `LowFrequency/`, `Assembly/`):
    Combines three-regime unconditional phase-distance bounds (`ColemanVKPrimeSumInput` plus the formally discharged `ClassicalPNTPrimeSumProof.lean` and `MertensBridge.lean`) with Theorem 1.1 to obtain uniform $\exp(-c\sqrt{U})$ high-frequency decay for $\Omega$, $\omega$, and $w$-smooth CRT progressions (`ExactSmoothCRT.lean`). Transfers low frequencies to independent prime-jump models via the formally discharged two-dimensional fundamental sieve lemma (`FundamentalSieveBridge.lean`), formally discharged Rankin/CEP smooth-part tail (`SmoothNumberTailProof.lean`), and for $\tau$, exact exponential-moment $\mathbb{E}[d_i^{1/\log w}] \le e^K$ and divisor-moment $\mathbb{E}[\tau(d_i)] \ll \log w$ bounds (`TauArithmeticModelMoment*.lean`), then telescopes exception-free dyadic blocks to all real prefixes $X$ (`DyadicToPrefix.lean`).
+6. **Symmetric Stage 2 & All-Scales Two-Point Sweep** (`Stage2Elliott/Symmetric*.lean`, `Stage2Elliott/IntervalPhaseDecay.lean`, `Applications/`):
+   Reverses the rough-shift Fourier window to place MRT Theorem 1.7 symmetrically on $f_2$, enabling 2D discrete Fourier equidistribution (`ModQFourierCore.lean`, `SignPatternsAndModQ.lean`) and Möbius 4-pattern decomposition against quantitative squarefree-pair sieve asymptotics (`SquarefreePairs*.lean`, `MobiusSign*.lean`). Extends EPS–Hildebrand to every $k$-fold Piltz divisor $d_k(n)=d_k(n+h)$ on APs via $k$-core decoupling, bad-prime profile conditioning (`FixedBadPrimeSplit.lean`), shifted smooth-pair sieving (`ShiftedSmoothPair*.lean`), and the prime/composite-universal strict inequality $k < \binom{k+1}{2} < k^2$ (`ShiftedPiltzPositivity*.lean`). Exploits exact $p \mid h$ cancellation in $\omega(n+h)-\omega(n)$ for the moving-shift AP LLT up to $h \le \exp(c_h\sqrt{U})$ (`ShiftedOmega*.lean`), and lifts the entire smoothing/unsmoothing/model-LLT pipeline to $\mathbb{Z}^2$ with separable Schwartz kernels and symmetric 2D annulus decay to prove the $O(U^{-9/8})$ 2D joint Erdős–Kac LLT (`Joint2D*.lean`).
 
 ---
 
@@ -95,7 +114,7 @@ All 4 remaining interfaces have been decomposed into **6 standalone pure-Mathlib
 | 4b | `OpenAI007WordwiseTraceAndCutInput` (G2) | Unphased deleted-envelope cut bound (`openai/math` `231fff3d` & Appendix A) | [`L-erdos-eps-oai007-deleted-envelope`](https://www.goldbach.tech/problems/erdos/?lang=zh&lemma=L-erdos-eps-oai007-deleted-envelope) |
 | 4c | `OpenAI007WordwiseTraceAndCutInput` (G3) | Truncated site-weight mean bound (`openai/math` `231fff3d` & Appendix A) | [`L-erdos-eps-oai007-truncated-site-weight`](https://www.goldbach.tech/problems/erdos/?lang=zh&lemma=L-erdos-eps-oai007-truncated-site-weight) |
 
-Once community proofs of these 6 statements are available, importing them into `HarvestAssembly.lean` closes all Stage 2 (`harvest_binary_elliott_joint`, `harvest_superpolynomial_rough_binary_elliott`, `harvest_quantitative_inverse`, `harvest_closed_interval_elliott`) and Stage 1 (`harvest_moving_liouville_mobius`, `harvest_superpolynomial_rough_liouville_mobius`, `harvest_all_scales_eps_bigOmega`, `harvest_all_scales_eps_omega`, `harvest_all_scales_eps_tau`) theorems unconditionally with zero type conversion.
+Once community proofs of these 6 statements are available, importing them into `HarvestAssembly.lean` closes all **20** headline harvest master theorems across Stage 2, Stage 1 EPS, and the full all-scales two-point application sweep (`harvest_binary_elliott_joint`, `harvest_binary_elliott_symmetric`, `harvest_superpolynomial_rough_binary_elliott`, `harvest_quantitative_inverse`, `harvest_closed_interval_elliott`, `harvest_closed_interval_elliott_symmetric`, `harvest_moving_liouville_mobius`, `harvest_superpolynomial_rough_liouville_mobius`, `harvest_all_scales_eps_bigOmega`, `harvest_all_scales_eps_omega`, `harvest_all_scales_eps_tau`, `harvest_joint_mod_q_equidistribution`, `harvest_prime_count_mod_q`, `harvest_liouville_sign_patterns`, `harvest_mobius_sign_patterns`, `harvest_all_scales_eps_piltz_divisor`, `harvest_all_scales_shifted_ap_piltz_divisor`, `harvest_moving_shift_omega_llt`, `harvest_shifted_ap_bigOmega_llt`, `harvest_2d_joint_llt`) unconditionally with zero type conversion.
 
 ---
 
@@ -114,6 +133,10 @@ Once community proofs of these 6 statements are available, importing them into `
 | $Q_C$ | Truncated padding $\{L^{100} < p \le e^L : p \not\equiv 1 \pmod 5\}$ | `Stage2Graph.Data.Q` |
 | $S, V_*, S^e, V_*^e, S_0^e$ | Untilted and effective Euler/bin masses | `Data.S`, `Data.V`, `effectiveBinMass` |
 | $c_\tau \in (0, 1)$ | Odd-part agreement probability for $\tau(n)=\tau(n+1)$ | `cTau` |
+| $d_k(n)$ | $k$-fold Piltz divisor function $\prod_{p^e \parallel n} \binom{e+k-1}{k-1}$ | `piltzDivisor k n` |
+| $c_{d_k}, c_{d_k}(h; l, b)$ | $k$-core agreement probabilities for $d_k(n)=d_k(n+h)$ | `cPiltz k`, `cPiltzShiftAP` |
+| $\delta_{\mathrm{sqf}}(h; l, b)$ | Simultaneous squarefree pair density for $(n, n+h)$ in AP | `sqfPairDensity h l b` |
+| $G_U^{(2)}(k_1, k_2)$ | 2D Gaussian density $\exp(-((k_1-U)^2+(k_2-U)^2)/(2U))/(2\pi U)$ | `gaussian2D U k₁ k₂` |
 
 ---
 
@@ -122,10 +145,10 @@ Once community proofs of these 6 statements are available, importing them into `
 Toolchain: Lean `v4.36.0` ([`lean-toolchain`](lean-toolchain)), Mathlib commit `fc4f59e5` ([`lake-manifest.json`](lake-manifest.json)).
 
 ```bash
-# 1. Full build (153 library modules, 28,901 lines, 18,558 jobs, 0 errors, 0 warnings)
+# 1. Full build (196 library modules, 43,441 lines, 18,644 jobs, 0 errors, 0 warnings)
 lake build
 
-# 2. Exhaustive #print axioms audit (1,477 distinct public kernel theorems + 27 explicit targets;
+# 2. Exhaustive #print axioms audit (2,332 distinct public kernel theorems + 49 explicit targets;
 #    every theorem strictly in {propext, Classical.choice, Quot.sound})
 lake env lean lean/AllScalesEPSElliott/VerifyAll.lean
 
@@ -156,18 +179,19 @@ We gratefully acknowledge the contributors of [`CGandGameEngineLearner/goldbach-
 │   ├── refs.bib                          # Bibliography
 │   └── main.pdf                          # Compiled PDF
 ├── lean/
-│   ├── AllScalesEPSElliott.lean          # Root library file (153 library modules)
+│   ├── AllScalesEPSElliott.lean          # Root library file (196 library modules)
 │   └── AllScalesEPSElliott/
 │       ├── Defs.lean                     # Core definitions
 │       ├── LiteratureInputs.lean         # 8 typed Prop interfaces (4 discharged, 4 remaining; 0 custom axioms)
-│       ├── Community/                    # 4 formal discharges, vendored GoldbachProofs (Apache-2.0), & HarvestGlue/Assembly
+│       ├── Community/                    # 4 formal discharges, vendored GoldbachProofs (Apache-2.0), & HarvestGlue/Assembly (20 harvest theorems)
 │       ├── TruncatedPadding/             # Q_C mass retention, piecewise O(L^-1) anti-concentration, non-coprime errors
 │       ├── DirectedSpectral/             # Hermitian split, 4-site counterexample, wordwise HS bound, noncommuting transfer, Schur, padding induction
 │       ├── HighFrequency/                # 3-regime phase distance, rough box sieve & 4th moment, rough MRT shift correlation
 │       ├── LowFrequency/                 # Real-integer dyadic LLT O(U^-5/8), exact smooth CRT, tau smooth classes & exponential moments
-│       ├── Stage2Elliott/                # Elementary Case 1, good bands, tilted P^eff, moving centering, MainTheorem, RoughNumberElliott, Corollaries, 5 counterexamples
+│       ├── Stage2Elliott/                # Elementary Case 1, good bands, tilted P^eff, moving centering, MainTheorem, SymmetricElliott, IntervalPhaseDecay, RoughNumberElliott, Corollaries, 5 counterexamples
 │       ├── Assembly/                     # Dyadic-to-prefix telescoping & AllScalesEPSMain (4 EPS crown theorems)
-│       └── VerifyAll.lean                # Automated kernel axiom verifier across all 1,477 public kernel theorems
+│       ├── Applications/                 # 39 modules: mod-(q1,q2) equidistribution, 4 Liouville/Möbius sign patterns, k-fold Piltz d_k(n)=d_k(n+h) on APs, moving-shift ω & shifted Ω LLTs, 2D joint Erdős–Kac LLT O(U^-9/8)
+│       └── VerifyAll.lean                # Automated kernel axiom verifier across all 2,332 public kernel theorems
 ├── scripts/
 │   ├── erdos_literature_tasks.json       # Exact 6 pure-Mathlib tasks published on goldbach.tech/problems/erdos/
 │   ├── verify_stage1_math.py             # Stage 1 sanity verifier
