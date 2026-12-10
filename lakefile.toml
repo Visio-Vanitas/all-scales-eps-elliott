@@ -1,0 +1,15 @@
+name = "all_scales_eps_elliott"
+version = "0.1.0"
+defaultTargets = ["AllScalesEPSElliott"]
+allowNonModules = true
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+
+[[lean_lib]]
+name = "AllScalesEPSElliott"
+srcDir = "lean"
+globs = ["AllScalesEPSElliott", "AllScalesEPSElliott.+"]
+allowNonModules = true
