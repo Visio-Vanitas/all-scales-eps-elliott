@@ -81,6 +81,36 @@ private theorem factor_defect_bound (f g : ℕ → ℂ) {r m z : ℕ} (hr : r �
 noncomputable def nonCoprimeDefect (f g : ℕ → ℂ) (r z Y : ℕ) : ℂ :=
   (∑ i ∈ range Y, factorDefect f g r (i + 1) z) / (Y : ℂ)
 
+/-- Absolute error of prime-factor extraction before inserting a bounded test on the prefix. -/
+theorem nonCoprimeDefect_absolute (f g : ℕ → ℂ) {r Y : ℕ} (z : ℕ) (hr : r ≠ 0) (hY : 0 < Y)
+    (hf : ∀ n, ‖f n‖ ≤ 1) (hg : ∀ n, ‖g n‖ ≤ 1)
+    (hmf : ∀ a b, a.Coprime b → f (a * b) = f a * f b)
+    (hmg : ∀ a b, a.Coprime b → g (a * b) = g a * g b) :
+    (∑ i ∈ range Y, ‖f (r*(i+1))*g (r*(i+1+z)) - (f r*g r)*(f (i+1)*g (i+1+z))‖) / Y ≤
+      4 * ∑ p ∈ r.primeFactors, (1 / (p : ℝ) + 1 / (Y : ℝ)) := by
+  have hshift (s : ℕ) : (∑ i ∈ range Y, hits r (i + 1 + s)) ≤
+      ∑ p ∈ r.primeFactors, ((Y : ℝ) / p + 1) := by
+    unfold hits
+    rw [Finset.sum_comm]
+    exact Finset.sum_le_sum fun p _ => shifted_hits Y p s
+  have hnorm := Finset.sum_le_sum (s := range Y)
+    fun i _ => factor_defect_bound f g (m := i+1) (z := z) hr hf hg hmf hmg
+  rw [← Finset.mul_sum, Finset.sum_add_distrib] at hnorm
+  have hzero := hshift 0
+  simp only [Nat.add_zero] at hzero
+  have hu : (∑ i ∈ range Y, ‖factorDefect f g r (i + 1) z‖) ≤
+      4 * ∑ p ∈ r.primeFactors, ((Y : ℝ) / p + 1) := by
+    linarith only [hnorm, hzero, hshift z]
+  have hy : (0 : ℝ) < Y := by exact_mod_cast hY
+  rw [div_le_iff₀ hy]
+  change (∑ i ∈ range Y, ‖factorDefect f g r (i + 1) z‖) ≤ _
+  convert hu using 1
+  rw [mul_assoc, Finset.sum_mul]
+  congr 1
+  apply Finset.sum_congr rfl
+  intro p hp
+  field_simp
+
 /-- Uniform error of extracting two multiplicative factors. No squarefree hypothesis on r is needed. -/
 theorem nonCoprimeDefect_le (f g : ℕ → ℂ) {r Y : ℕ} (z : ℕ) (hr : r ≠ 0) (hY : 0 < Y)
     (hf : ∀ n, ‖f n‖ ≤ 1) (hg : ∀ n, ‖g n‖ ≤ 1)
@@ -88,27 +118,9 @@ theorem nonCoprimeDefect_le (f g : ℕ → ℂ) {r Y : ℕ} (z : ℕ) (hr : r �
     (hmg : ∀ a b, a.Coprime b → g (a * b) = g a * g b) :
     ‖nonCoprimeDefect f g r z Y‖ ≤
       4 * ∑ p ∈ r.primeFactors, (1 / (p : ℝ) + 1 / (Y : ℝ)) := by
-  have hshift (s : ℕ) : (∑ i ∈ range Y, hits r (i + 1 + s)) ≤
-      ∑ p ∈ r.primeFactors, ((Y : ℝ) / p + 1) := by
-    unfold hits
-    rw [Finset.sum_comm]
-    exact Finset.sum_le_sum fun p _ => shifted_hits Y p s
-  have hnorm := (norm_sum_le _ _).trans (Finset.sum_le_sum (s := range Y)
-    fun i _ => factor_defect_bound f g (m := i+1) (z := z) hr hf hg hmf hmg)
-  rw [← Finset.mul_sum, Finset.sum_add_distrib] at hnorm
-  have hzero := hshift 0
-  simp only [Nat.add_zero] at hzero
-  have hu : ‖∑ i ∈ range Y, factorDefect f g r (i + 1) z‖ ≤
-      4 * ∑ p ∈ r.primeFactors, ((Y : ℝ) / p + 1) := by
-    linarith only [hnorm, hzero, hshift z]
-  have hy : (0 : ℝ) < Y := by exact_mod_cast hY
-  rw [nonCoprimeDefect, norm_div, Complex.norm_natCast, div_le_iff₀ hy]
-  convert hu using 1
-  rw [mul_assoc, Finset.sum_mul]
-  congr 1
-  apply Finset.sum_congr rfl
-  intro p hp
-  field_simp
+  rw [nonCoprimeDefect,norm_div,Complex.norm_natCast]
+  exact (div_le_div_of_nonneg_right (norm_sum_le ..) (Nat.cast_nonneg Y)).trans
+    (nonCoprimeDefect_absolute f g z hr hY hf hg hmf hmg)
 
 /-- An explicit small-prime cutoff and a lower bound on Y control both terms per prime. -/
 theorem nonCoprimeDefect_cutoff (f g : ℕ → ℂ) {r Y : ℕ} (z : ℕ) (hr : r ≠ 0) (hY : 0 < Y)

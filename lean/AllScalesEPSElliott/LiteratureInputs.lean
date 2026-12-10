@@ -1,4 +1,5 @@
 import AllScalesEPSElliott.Defs
+import AllScalesEPSElliott.Stage2Elliott.ArithmeticGraph
 import Mathlib.NumberTheory.DirichletCharacter.Bounds
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
@@ -106,6 +107,27 @@ structure SmoothNumberTailInput : Prop where
     2 ≤ z → (z : ℝ) ≤ T → T ≤ N →
     (((Finset.Icc 1 N).filter (fun n => T < (smoothPart z n : ℝ))).card : ℝ) ≤
       B * N * exp (-c * log T / log z)
+
+/-- OpenAI 007, quantitative §§02–06, commit 231fff3d. The word majorant comes
+from the proof of q:trace before summing the signed words. The bounds below use
+the moving-parameter, skipped-band extension audited in §§5–6 of the Stage 2
+report. The last inequality is the integer finite-law estimate for translated
+truncated site weights used in q:testing. -/
+structure OpenAI007WordwiseTraceAndCutInput : Prop where
+  estimate : ∃ C₁ > (0 : ℝ), ∃ C₂ > (0 : ℝ), ∃ Ccut > (0 : ℝ),
+    ∀ A : ℝ, 1000 ≤ A → C₁ + 20 < A → ∀ W : ℝ, 10 ≤ W →
+    ∀ᶠ L : ℝ in atTop, ∀ G : Stage2Graph.Data, G.L = L → G.W = W → G.Admissible A →
+      (∀ j ∈ G.bins, G.wordMoment j ≤
+        (G.K * (C₂ * sqrt W) ^ G.J) ^ (2 * ⌊L⌋₊)) ∧
+      (∑ j ∈ G.bins, G.deletedEnvelope j) ≤ Ccut * G.S * G.V *
+        (2 ^ G.J * (G.K⁻¹ + L ^ (-100 : ℝ) + exp (-2 * W * G.J)) +
+          exp (-(L ^ (9/10 : ℝ)))) ∧
+      ∀ j ∈ G.bins, ∀ i : Fin G.M,
+        let N := ⌊G.T j⌋₊
+        (∑ t ∈ Finset.range N,
+          let n : ℤ := Stage2Graph.Data.blockSite t i.val
+          if (Stage2Graph.Data.degree G.Q n : ℝ) ≤ 400 * log L then G.siteWeight n else 0) ≤
+            2 * (N : ℝ) * G.S
 
 end
 

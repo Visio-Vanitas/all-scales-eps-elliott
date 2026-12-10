@@ -3,399 +3,43 @@ import AllScalesEPSElliott
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 set_option Elab.async false
--- AllScalesEPSElliott.Assembly.DyadicToPrefix
-#print axioms AllScalesEPSElliott.dyadicPoint.eq_1
-#print axioms AllScalesEPSElliott.dyadic_loglog_variation
-#print axioms AllScalesEPSElliott.dyadic_stopping_point
-#print axioms AllScalesEPSElliott.dyadic_telescope
-#print axioms AllScalesEPSElliott.dyadic_to_prefix
--- AllScalesEPSElliott.Assembly.EmpiricalDyadicLLT
-#print axioms AllScalesEPSElliott.dyadicDifferenceCount.eq_1
-#print axioms AllScalesEPSElliott.dyadicDifferenceLaw.eq_1
-#print axioms AllScalesEPSElliott.dyadicDifferenceLaw_char
-#print axioms AllScalesEPSElliott.dyadicDifferenceLaw_integral
-#print axioms AllScalesEPSElliott.dyadicDifferenceLaw_mass
-#print axioms AllScalesEPSElliott.dyadicDifferenceLaw_probability
-#print axioms AllScalesEPSElliott.dyadicDifferenceLaw_smoothed
-#print axioms AllScalesEPSElliott.dyadicPhaseCorrelation.eq_1
-#print axioms AllScalesEPSElliott.dyadic_llt_of_high_frequency
-#print axioms AllScalesEPSElliott.instIsFiniteMeasureIntDyadicDifferenceLaw
--- AllScalesEPSElliott.Assembly.FourierAssembly
-#print axioms AllScalesEPSElliott.point_mass_unsmoothing
--- AllScalesEPSElliott.Assembly.GaussianPrefix
-#print axioms AllScalesEPSElliott.countDiff_prefix_of_dyadic_gaussian
-#print axioms AllScalesEPSElliott.dyadic_gaussian_variation
-#print axioms AllScalesEPSElliott.gaussianDensity.eq_1
-#print axioms AllScalesEPSElliott.gaussian_variance_error
--- AllScalesEPSElliott.Assembly.PrefixCounts
-#print axioms AllScalesEPSElliott.countDiff_of_dyadic
-#print axioms AllScalesEPSElliott.dyadicDiffCount.eq_1
--- AllScalesEPSElliott.Assembly.PrefixLocalLimit
-#print axioms AllScalesEPSElliott.prefix_llt_of_dyadic
-#print axioms AllScalesEPSElliott.prefix_llt_of_high_frequency
--- AllScalesEPSElliott.DirectedSpectral.HermitianSplit
-#print axioms AllScalesEPSElliott.DirectedSpectral.directed_entry_norms
-#print axioms AllScalesEPSElliott.DirectedSpectral.minusPart.eq_1
-#print axioms AllScalesEPSElliott.DirectedSpectral.minusPart_isHermitian
-#print axioms AllScalesEPSElliott.DirectedSpectral.norm_word_phase_le_one
-#print axioms AllScalesEPSElliott.DirectedSpectral.plusPart.eq_1
-#print axioms AllScalesEPSElliott.DirectedSpectral.plusPart_isHermitian
-#print axioms AllScalesEPSElliott.DirectedSpectral.reconstruct_directed
-#print axioms AllScalesEPSElliott.DirectedSpectral.split_entry_norm_eq
-#print axioms AllScalesEPSElliott.DirectedSpectral.trace_word_majorant
--- AllScalesEPSElliott.DirectedSpectral.NoncommutingTransfer
-#print axioms AllScalesEPSElliott.DirectedSpectral.localInverse.eq_1
-#print axioms AllScalesEPSElliott.DirectedSpectral.nonbacktrackingOp.eq_1
-#print axioms AllScalesEPSElliott.DirectedSpectral.noncommuting_transfer
-#print axioms AllScalesEPSElliott.DirectedSpectral.noncommuting_transfer_bound
-#print axioms AllScalesEPSElliott.DirectedSpectral.pencil.eq_1
-#print axioms AllScalesEPSElliott.DirectedSpectral.pencil_injective
-#print axioms AllScalesEPSElliott.DirectedSpectral.pencil_nonneg
-#print axioms AllScalesEPSElliott.DirectedSpectral.pencil_path_nonneg
--- AllScalesEPSElliott.DirectedSpectral.PaddingBackwardInduction
-#print axioms AllScalesEPSElliott.DirectedSpectral.paddingEdge.eq_1
-#print axioms AllScalesEPSElliott.DirectedSpectral.paddingWord.eq_1
-#print axioms AllScalesEPSElliott.DirectedSpectral.paddingWord.eq_2
-#print axioms AllScalesEPSElliott.DirectedSpectral.padding_backward_induction
-#print axioms AllScalesEPSElliott.DirectedSpectral.padding_word_sum_le
--- AllScalesEPSElliott.DirectedSpectral.TraceComparison
-#print axioms AllScalesEPSElliott.DirectedSpectral.distinct_residue_centered_expectation
-#print axioms AllScalesEPSElliott.DirectedSpectral.eigenvalue_hs_moment
-#print axioms AllScalesEPSElliott.DirectedSpectral.hsSquared.eq_1
-#print axioms AllScalesEPSElliott.DirectedSpectral.large_eigenvalue_origins
-#print axioms AllScalesEPSElliott.DirectedSpectral.nbStep.congr_simp
-#print axioms AllScalesEPSElliott.DirectedSpectral.nbStep.eq_1
-#print axioms AllScalesEPSElliott.DirectedSpectral.nonbacktracking_hs_word_bound
-#print axioms AllScalesEPSElliott.DirectedSpectral.orientedNB.eq_1
-#print axioms AllScalesEPSElliott.DirectedSpectral.orientedPhase.eq_1
-#print axioms AllScalesEPSElliott.DirectedSpectral.oriented_nb_entries
-#print axioms AllScalesEPSElliott.DirectedSpectral.scalar_trace_comparison_counterexample
-#print axioms AllScalesEPSElliott.DirectedSpectral.weighted_hs_word_bound
-#print axioms AllScalesEPSElliott.DirectedSpectral.weighted_matrix_power
-#print axioms AllScalesEPSElliott.DirectedSpectral.wordOperator.congr_simp
-#print axioms AllScalesEPSElliott.DirectedSpectral.wordOperator.eq_1
--- AllScalesEPSElliott.DirectedSpectral.WeightedSchurAndBlocks
-#print axioms AllScalesEPSElliott.DirectedSpectral.edgeMultiplicity.eq_1
-#print axioms AllScalesEPSElliott.DirectedSpectral.edgeMultiplicity_eq_zero_of_gt
-#print axioms AllScalesEPSElliott.DirectedSpectral.edgeMultiplicity_interior
-#print axioms AllScalesEPSElliott.DirectedSpectral.edgeMultiplicity_le
-#print axioms AllScalesEPSElliott.DirectedSpectral.edgeOrigins.eq_1
-#print axioms AllScalesEPSElliott.DirectedSpectral.prefix_comparison
-#print axioms AllScalesEPSElliott.DirectedSpectral.prefix_comparison_norm
-#print axioms AllScalesEPSElliott.DirectedSpectral.stridedBlock.eq_1
-#print axioms AllScalesEPSElliott.DirectedSpectral.sum_overlapping_blocks
-#print axioms AllScalesEPSElliott.DirectedSpectral.sum_weighted_schur_sq
-#print axioms AllScalesEPSElliott.DirectedSpectral.two_vector_block_test
-#print axioms AllScalesEPSElliott.DirectedSpectral.weighted_schur_sq
--- AllScalesEPSElliott.HighFrequency.CorrelationScales
-#print axioms AllScalesEPSElliott.centering_modulus_scale
-#print axioms AllScalesEPSElliott.correlation_scale_ranges
-#print axioms AllScalesEPSElliott.eta_at_correlation_scale
-#print axioms AllScalesEPSElliott.spectral_scale
--- AllScalesEPSElliott.HighFrequency.DyadicDistance
-#print axioms AllScalesEPSElliott.dyadic_distance_loss
--- AllScalesEPSElliott.HighFrequency.PhaseDistanceBands
-#print axioms AllScalesEPSElliott.archPhase.eq_1
-#print axioms AllScalesEPSElliott.distance_ge_mass_sub_norm
-#print axioms AllScalesEPSElliott.distance_ge_small_mass
-#print axioms AllScalesEPSElliott.norm_archPhase
-#print axioms AllScalesEPSElliott.norm_twistedChar_le
-#print axioms AllScalesEPSElliott.primeMass.eq_1
-#print axioms AllScalesEPSElliott.principal_twist_above
-#print axioms AllScalesEPSElliott.small_twist_loss
-#print axioms AllScalesEPSElliott.twistedChar.eq_1
--- AllScalesEPSElliott.HighFrequency.PhaseScaleBounds
-#print axioms AllScalesEPSElliott.exp_rpow_at_scale
-#print axioms AllScalesEPSElliott.phase_scale_cutoffs
--- AllScalesEPSElliott.HighFrequency.PrimeMassScales
-#print axioms AllScalesEPSElliott.epsScale.eq_1
-#print axioms AllScalesEPSElliott.epsScale_mono
-#print axioms AllScalesEPSElliott.mem_logPrimeBand
-#print axioms AllScalesEPSElliott.mem_primesTo
-#print axioms AllScalesEPSElliott.primeMass_logPrimeBand
-#print axioms AllScalesEPSElliott.primeMass_mono
-#print axioms AllScalesEPSElliott.primesTo.eq_1
--- AllScalesEPSElliott.HighFrequency.RoughBoxCounts
-#print axioms AllScalesEPSElliott.HighFrequency.cube.eq_1
-#print axioms AllScalesEPSElliott.HighFrequency.fourBad.eq_1
-#print axioms AllScalesEPSElliott.HighFrequency.fourBad_box_intersection
-#print axioms AllScalesEPSElliott.HighFrequency.fourBad_crt_mass
-#print axioms AllScalesEPSElliott.HighFrequency.rough_cube_sieve
-#print axioms AllScalesEPSElliott.HighFrequency.rough_energy_le_box
-#print axioms AllScalesEPSElliott.HighFrequency.sieve_truncation_card
-#print axioms AllScalesEPSElliott.HighFrequency.sum_fourBad
--- AllScalesEPSElliott.HighFrequency.RoughBoxSieve
-#print axioms AllScalesEPSElliott.HighFrequency.bonferroni_even_at_point
-#print axioms AllScalesEPSElliott.HighFrequency.euler_tail_bound
-#print axioms AllScalesEPSElliott.HighFrequency.finite_box_bonferroni
-#print axioms AllScalesEPSElliott.HighFrequency.finite_box_euler_bound
-#print axioms AllScalesEPSElliott.HighFrequency.one_coord_discrepancy
-#print axioms AllScalesEPSElliott.HighFrequency.residue_box_crt
-#print axioms AllScalesEPSElliott.HighFrequency.roughResidue.eq_1
-#print axioms AllScalesEPSElliott.HighFrequency.rough_four_form_local_mass
-#print axioms AllScalesEPSElliott.HighFrequency.three_coord_discrepancy
-#print axioms ZMod.finEquiv.congr_simp
--- AllScalesEPSElliott.HighFrequency.RoughCenteringGrowingL
-#print axioms AllScalesEPSElliott.HighFrequency.centering_budget
-#print axioms AllScalesEPSElliott.HighFrequency.residueCoeff.congr_simp
-#print axioms AllScalesEPSElliott.HighFrequency.residueCoeff.eq_1
-#print axioms AllScalesEPSElliott.HighFrequency.residue_bin_sum_bound
-#print axioms AllScalesEPSElliott.HighFrequency.residue_coeff_l1
-#print axioms AllScalesEPSElliott.HighFrequency.residue_indicator
-#print axioms AllScalesEPSElliott.HighFrequency.shiftEnergy.eq_1
-#print axioms AllScalesEPSElliott.HighFrequency.short_sum_with_residue
-#print axioms AllScalesEPSElliott.HighFrequency.split_shift_residues
-#print axioms AllScalesEPSElliott.HighFrequency.trigSum.eq_1
-#print axioms AllScalesEPSElliott.HighFrequency.weighted_rough_fourth_moment
-#print axioms ZMod.stdAddChar.congr_simp
--- AllScalesEPSElliott.HighFrequency.RoughEnergyScales
-#print axioms AllScalesEPSElliott.HighFrequency.rough_energy_log_scale
-#print axioms AllScalesEPSElliott.HighFrequency.weighted_rough_fourier
--- AllScalesEPSElliott.HighFrequency.RoughMRT
-#print axioms AllScalesEPSElliott.HighFrequency.centered_divisibility_expansion
-#print axioms AllScalesEPSElliott.HighFrequency.centering_dilation
-#print axioms AllScalesEPSElliott.HighFrequency.graphScale.eq_1
-#print axioms AllScalesEPSElliott.HighFrequency.moving_progression_bound
-#print axioms AllScalesEPSElliott.HighFrequency.mrt_rough_shift_correlation
-#print axioms AllScalesEPSElliott.HighFrequency.mrt_rough_shift_moving_correlation
-#print axioms AllScalesEPSElliott.HighFrequency.raw_centered_prefix
--- AllScalesEPSElliott.HighFrequency.RoughMean
-#print axioms AllScalesEPSElliott.HighFrequency.residue_short_polynomial_mean
-#print axioms AllScalesEPSElliott.HighFrequency.shortWindow.eq_1
-#print axioms AllScalesEPSElliott.HighFrequency.short_mean_eq_integral
-#print axioms AllScalesEPSElliott.shortSum.eq_1
--- AllScalesEPSElliott.HighFrequency.RoughShiftCorrelation
-#print axioms AllScalesEPSElliott.HighFrequency.rough_progression_correlation
-#print axioms AllScalesEPSElliott.HighFrequency.rough_shift_saving
--- AllScalesEPSElliott.HighFrequency.ThreeRegimePhaseDistance
-#print axioms AllScalesEPSElliott.phase_distance_at_scale
-#print axioms AllScalesEPSElliott.three_regime_phase_distance
--- AllScalesEPSElliott.HighFrequency.UniformShortSums
-#print axioms AllScalesEPSElliott.high_frequency_short_sums
-#print axioms AllScalesEPSElliott.mrt_distance_of_phase_bound
--- AllScalesEPSElliott.LiteratureInputs
-#print axioms AllScalesEPSElliott.ClassicalPNTPrimeSumInput.estimate
-#print axioms AllScalesEPSElliott.ColemanVKPrimeSumInput.estimate
-#print axioms AllScalesEPSElliott.FundamentalSieveLemmaInput.estimate
-#print axioms AllScalesEPSElliott.MRTShortExponentialInput.estimate
-#print axioms AllScalesEPSElliott.MertensInput.estimate
-#print axioms AllScalesEPSElliott.ModFiveThetaInput.estimate
-#print axioms AllScalesEPSElliott.SmoothNumberTailInput.estimate
--- AllScalesEPSElliott.LowFrequency.ArithmeticBandTransfer
-#print axioms AllScalesEPSElliott.arithmetic_band_state
-#print axioms AllScalesEPSElliott.modeCount_truncation
-#print axioms AllScalesEPSElliott.modeMultiplicity.eq_1
-#print axioms AllScalesEPSElliott.modeMultiplicity.eq_2
-#print axioms AllScalesEPSElliott.primeBandCount.eq_1
-#print axioms AllScalesEPSElliott.primeBandDifference.eq_1
-#print axioms AllScalesEPSElliott.primeBand_arithmetic_test
-#print axioms AllScalesEPSElliott.roughPart.eq_1
--- AllScalesEPSElliott.LowFrequency.DyadicSmoothing
-#print axioms AllScalesEPSElliott.dyadic_low_frequency
-#print axioms AllScalesEPSElliott.dyadic_smoothing_reduction
-#print axioms AllScalesEPSElliott.integral_smoothingKernel_eq
--- AllScalesEPSElliott.LowFrequency.ExactSmoothCRT
-#print axioms AllScalesEPSElliott.omega.eq_1
-#print axioms AllScalesEPSElliott.smoothPart_crt_indicator
-#print axioms AllScalesEPSElliott.smoothPart_crt_moduli
-#print axioms AllScalesEPSElliott.smoothPart_crt_prime_bound
-#print axioms AllScalesEPSElliott.smoothPart_crt_residue
-#print axioms AllScalesEPSElliott.smoothPart_crt_term_count
-#print axioms AllScalesEPSElliott.smoothPart_dvd
-#print axioms AllScalesEPSElliott.smoothPart_mul_eq_iff
-#print axioms AllScalesEPSElliott.unusedPrimeProduct.eq_1
--- AllScalesEPSElliott.LowFrequency.FourierCutoffAndPoisson
-#print axioms AllScalesEPSElliott.angularFourier.eq_1
-#print axioms AllScalesEPSElliott.bigOmega.eq_1
-#print axioms AllScalesEPSElliott.bigOmegaAbove.eq_1
-#print axioms AllScalesEPSElliott.bigOmegaAbove_band_add
-#print axioms AllScalesEPSElliott.bigOmegaAbove_log_bound
-#print axioms AllScalesEPSElliott.bigOmegaBand.eq_1
-#print axioms AllScalesEPSElliott.fourier_cutoff_band_error
-#print axioms AllScalesEPSElliott.fourier_cutoff_integral
-#print axioms AllScalesEPSElliott.fourier_cutoff_poisson
-#print axioms AllScalesEPSElliott.llt_gaussian_integral
-#print axioms AllScalesEPSElliott.schwartz_shift_bound
--- AllScalesEPSElliott.LowFrequency.JumpEstimates
-#print axioms AllScalesEPSElliott.jumpFactor.eq_1
-#print axioms AllScalesEPSElliott.jumpFactor.eq_2
-#print axioms AllScalesEPSElliott.jump_factor_gaussian_error
-#print axioms AllScalesEPSElliott.jump_product_decay
-#print axioms AllScalesEPSElliott.jump_product_gaussian_error
-#print axioms AllScalesEPSElliott.jump_product_near_one
--- AllScalesEPSElliott.LowFrequency.JumpModeMap
-#print axioms AllScalesEPSElliott.independentJumpLaw.eq_1
-#print axioms AllScalesEPSElliott.jumpLaw_mode_map
-#print axioms AllScalesEPSElliott.jump_product_band_map
-#print axioms AllScalesEPSElliott.modeJump.eq_1
-#print axioms AllScalesEPSElliott.modeJump.eq_2
--- AllScalesEPSElliott.LowFrequency.LocalLimitTheorem
-#print axioms AllScalesEPSElliott.additiveChar.eq_1
-#print axioms AllScalesEPSElliott.latticeWindow.eq_1
-#print axioms AllScalesEPSElliott.lattice_fourier_inversion
-#print axioms AllScalesEPSElliott.lattice_uniform_gaussian_error
-#print axioms AllScalesEPSElliott.lltGaussian.eq_1
--- AllScalesEPSElliott.LowFrequency.PrimeJumps
-#print axioms AllScalesEPSElliott.PrimeCountMode.distinct.sizeOf_spec
-#print axioms AllScalesEPSElliott.PrimeCountMode.total.sizeOf_spec
-#print axioms AllScalesEPSElliott.jumpLaw.eq_1
-#print axioms AllScalesEPSElliott.jumpLaw_isProbability
-#print axioms AllScalesEPSElliott.jumpLaw_singleton
-#print axioms AllScalesEPSElliott.jumpMass.eq_1
-#print axioms AllScalesEPSElliott.jumpMass_hasSum_one
-#print axioms AllScalesEPSElliott.jumpMass_neg
-#print axioms AllScalesEPSElliott.jump_char_eq_factor
-#print axioms AllScalesEPSElliott.jump_mean
-#print axioms AllScalesEPSElliott.jump_variance
-#print axioms AllScalesEPSElliott.jump_variance_error
-#print axioms AllScalesEPSElliott.prime_jump_cardinality_law
-#print axioms AllScalesEPSElliott.prime_jump_char_product
-#print axioms AllScalesEPSElliott.prime_jumps_independent
--- AllScalesEPSElliott.LowFrequency.PrimeModelLocalLimit
-#print axioms AllScalesEPSElliott.primeModelSum.eq_1
-#print axioms AllScalesEPSElliott.prime_model_llt_all_primes
-#print axioms AllScalesEPSElliott.prime_model_uniform_llt
--- AllScalesEPSElliott.LowFrequency.PrimeModelScales
-#print axioms AllScalesEPSElliott.goodModelPrimes.eq_1
-#print axioms AllScalesEPSElliott.independent_band_local_limit
-#print axioms AllScalesEPSElliott.llt_gaussian_scale_error
-#print axioms AllScalesEPSElliott.modelPrimeBand.eq_1
-#print axioms AllScalesEPSElliott.model_prime_mass_scale
--- AllScalesEPSElliott.LowFrequency.SmoothDeletion
-#print axioms AllScalesEPSElliott.global_smooth_deletion
-#print axioms AllScalesEPSElliott.smooth_euler_product_le
-#print axioms AllScalesEPSElliott.smooth_tau_first_moment
-#print axioms AllScalesEPSElliott.smooth_tau_truncation
--- AllScalesEPSElliott.LowFrequency.SmoothPairAggregation
-#print axioms AllScalesEPSElliott.admissible_pairValuation_injective
-#print axioms AllScalesEPSElliott.smoothPairModelMass_sum_le_one
-#print axioms AllScalesEPSElliott.smoothPairSieve_l1
-#print axioms AllScalesEPSElliott.smoothPairSieve_truncated_l1
--- AllScalesEPSElliott.LowFrequency.SmoothPairSieve
-#print axioms AllScalesEPSElliott.smoothPairSieve_count
-#print axioms AllScalesEPSElliott.smoothPair_parity_zero
--- AllScalesEPSElliott.LowFrequency.SmoothPairSieveCRT
-#print axioms AllScalesEPSElliott.sieve_interval_residue
-#print axioms AllScalesEPSElliott.smoothSieve_interval_bound
-#print axioms AllScalesEPSElliott.smoothSieve_interval_remainder
--- AllScalesEPSElliott.LowFrequency.SmoothPairSieveFactors
-#print axioms AllScalesEPSElliott.smoothPairBad.eq_1
-#print axioms AllScalesEPSElliott.smoothPairBad_card
-#print axioms AllScalesEPSElliott.smoothPairBad_mem
-#print axioms AllScalesEPSElliott.smoothPairSieve_parameter
--- AllScalesEPSElliott.LowFrequency.SmoothPairSieveModel
-#print axioms AllScalesEPSElliott.pairValuation.eq_1
-#print axioms AllScalesEPSElliott.smoothPairDyadicCount.eq_1
-#print axioms AllScalesEPSElliott.smoothPairModelMass.eq_1
-#print axioms AllScalesEPSElliott.smoothPairSieve_dyadic
-#print axioms AllScalesEPSElliott.smoothPair_sieve_density_eq_model
--- AllScalesEPSElliott.LowFrequency.SmoothPairSieveScales
-#print axioms AllScalesEPSElliott.lowPrimeCutoff.eq_1
-#print axioms AllScalesEPSElliott.smoothPairSieve_stage_l1
-#print axioms AllScalesEPSElliott.smoothPair_stage_scales
--- AllScalesEPSElliott.LowFrequency.SmoothPairSieveSquarefreeTail
-#print axioms AllScalesEPSElliott.rough_not_squarefree_count
-#print axioms AllScalesEPSElliott.rough_squarefree_dyadic_exception
--- AllScalesEPSElliott.LowFrequency.SmoothPairTestTransfer
-#print axioms AllScalesEPSElliott.smoothPair_dyadic_test_transfer
--- AllScalesEPSElliott.LowFrequency.SmoothedModel
-#print axioms AllScalesEPSElliott.averaged_smoothing_perturbation
-#print axioms AllScalesEPSElliott.latticeGaussianMass.eq_1
-#print axioms AllScalesEPSElliott.smoothedPointMass.eq_1
-#print axioms AllScalesEPSElliott.smoothedPointMass_fourier
-#print axioms AllScalesEPSElliott.smoothed_independent_band
-#print axioms AllScalesEPSElliott.smoothed_lattice_gaussian_error
--- AllScalesEPSElliott.LowFrequency.SmoothingKernel
-#print axioms AllScalesEPSElliott.exists_eps_cutoff
-#print axioms AllScalesEPSElliott.latticeEnvelope.eq_1
-#print axioms AllScalesEPSElliott.latticeEnvelope_bound
-#print axioms AllScalesEPSElliott.smoothingKernel.eq_1
-#print axioms AllScalesEPSElliott.smoothingKernel_eq_angular
-#print axioms AllScalesEPSElliott.smoothingKernel_normalized
-#print axioms AllScalesEPSElliott.smoothingKernel_perturb
-#print axioms AllScalesEPSElliott.smoothingKernel_weight
--- AllScalesEPSElliott.LowFrequency.TauOddPartBounds
-#print axioms AllScalesEPSElliott.cTau_lt_one
-#print axioms AllScalesEPSElliott.cTau_pos
--- AllScalesEPSElliott.LowFrequency.TauOddPartConstant
-#print axioms AllScalesEPSElliott.smoothPart.eq_1
-#print axioms AllScalesEPSElliott.smooth_rough_coprime
-#print axioms AllScalesEPSElliott.smooth_rough_product
-#print axioms AllScalesEPSElliott.tau.eq_1
-#print axioms AllScalesEPSElliott.tau_euler_factor
-#print axioms AllScalesEPSElliott.tau_of_squarefree
-#print axioms AllScalesEPSElliott.tau_smooth_rough_squarefree
--- AllScalesEPSElliott.LowFrequency.TauOddPartTail
-#print axioms AllScalesEPSElliott.cTau_truncation_error
-#print axioms AllScalesEPSElliott.oddPart.eq_1
-#print axioms AllScalesEPSElliott.valuationQuantile.eq_1
-#print axioms AllScalesEPSElliott.valuationQuantile_tail
-#print axioms AllScalesEPSElliott.valuationQuantile_tail_mass
--- AllScalesEPSElliott.LowFrequency.TauSmoothClassLaw
-#print axioms AllScalesEPSElliott.cTauCut_eq_jumpLaw
-#print axioms AllScalesEPSElliott.quantileJump.eq_1
-#print axioms AllScalesEPSElliott.quantileJump_measurePreserving
--- AllScalesEPSElliott.LowFrequency.TauSmoothClassSum
-#print axioms AllScalesEPSElliott.tau_smooth_mass_error
-#print axioms AllScalesEPSElliott.tau_smooth_model_sum
-#print axioms AllScalesEPSElliott.tau_smoothed_independent_classes
-#print axioms AllScalesEPSElliott.tau_state_odd_iff
--- AllScalesEPSElliott.LowFrequency.TauSmoothClasses
-#print axioms AllScalesEPSElliott.smoothExceptional.eq_1
-#print axioms AllScalesEPSElliott.tauClassShift_bound
-#print axioms AllScalesEPSElliott.tauClassStarts.eq_1
-#print axioms AllScalesEPSElliott.tauClassStarts_sum
-#print axioms AllScalesEPSElliott.tauClasses.eq_1
-#print axioms AllScalesEPSElliott.tauClasses_card_le
-#print axioms AllScalesEPSElliott.tau_eq_iff_smooth_class
-#print axioms AllScalesEPSElliott.tau_smooth_class_reduction
--- AllScalesEPSElliott.TruncatedPadding.AntiConcentration
-#print axioms AllScalesEPSElliott.paddingCharacteristic.eq_1
-#print axioms AllScalesEPSElliott.paddingCharacteristic_exp
-#print axioms AllScalesEPSElliott.paddingCharacteristic_nonneg
-#print axioms AllScalesEPSElliott.paddingCutoff_power
-#print axioms AllScalesEPSElliott.paddingIntegral_inverse
-#print axioms AllScalesEPSElliott.paddingIntegral_two_piece
-#print axioms AllScalesEPSElliott.paddingKernel_small
--- AllScalesEPSElliott.TruncatedPadding.CollisionProbability
-#print axioms AllScalesEPSElliott.conditionalWeight.eq_1
-#print axioms AllScalesEPSElliott.conditionalWeight_sum
-#print axioms AllScalesEPSElliott.cosine_smallBall
-#print axioms AllScalesEPSElliott.paddingBin_antiConcentration
-#print axioms AllScalesEPSElliott.padding_difference_smallBall
-#print axioms AllScalesEPSElliott.sampleWeight.eq_1
-#print axioms AllScalesEPSElliott.selectProbability.eq_1
-#print axioms AllScalesEPSElliott.siteProbability.eq_1
-#print axioms AllScalesEPSElliott.tiltedSiteWeight.eq_1
-#print axioms AllScalesEPSElliott.tiltedSiteWeight_sum
--- AllScalesEPSElliott.TruncatedPadding.MassRetention
-#print axioms AllScalesEPSElliott.paddingBinMass_bounds
-#print axioms AllScalesEPSElliott.paddingBin_spec
-#print axioms AllScalesEPSElliott.paddingMass_eq_sum
-#print axioms AllScalesEPSElliott.paddingMass_retained
-#print axioms AllScalesEPSElliott.paddingMoment
-#print axioms AllScalesEPSElliott.paddingWeight.eq_1
-#print axioms AllScalesEPSElliott.paddingWeight_eq
--- AllScalesEPSElliott.TruncatedPadding.NonCoprimeError
-#print axioms AllScalesEPSElliott.nonCoprimeDefect.eq_1
-#print axioms AllScalesEPSElliott.nonCoprimeDefect_cutoff
-#print axioms AllScalesEPSElliott.nonCoprimeDefect_le
-#print axioms AllScalesEPSElliott.nonCoprimeDefect_padding
-#print axioms AllScalesEPSElliott.nonCoprimeDefect_two_supplies
-#print axioms AllScalesEPSElliott.nonCoprimeDefect_weighted_aggregate
-#print axioms AllScalesEPSElliott.nonCoprimeError_aggregate
--- AllScalesEPSElliott.TruncatedPadding.PrimeBands
-#print axioms AllScalesEPSElliott.centeredPrimeBand_disjoint
-#print axioms AllScalesEPSElliott.centered_label_log_le
-#print axioms AllScalesEPSElliott.last_primeBandEdge_le
-#print axioms AllScalesEPSElliott.primeBandEdge.eq_1
--- AllScalesEPSElliott.TruncatedPadding.PrimeKernel
-#print axioms AllScalesEPSElliott.paddingCharacteristic_integral
-#print axioms AllScalesEPSElliott.paddingPrimeKernel_bound
-#print axioms AllScalesEPSElliott.paddingPrimes.eq_1
--- AllScalesEPSElliott.TruncatedPadding.TraceParameters
-#print axioms AllScalesEPSElliott.trace_crt_interval_budget
-#print axioms AllScalesEPSElliott.trace_decoding_budget
-#print axioms AllScalesEPSElliott.trace_external_dimension
-#print axioms AllScalesEPSElliott.trace_rank_displacement
-#print axioms AllScalesEPSElliott.trace_rank_log_budget
+
+/-! The named conclusions below are also required to resolve individually.
+The module scan checks every imported, nonprivate theorem of the library,
+including projection, equation, and generated helper theorems. -/
+
+#print axioms AllScalesEPSElliott.all_scales_eps_bigOmega
+#print axioms AllScalesEPSElliott.all_scales_eps_omega
+#print axioms AllScalesEPSElliott.all_scales_eps_tau
+#print axioms AllScalesEPSElliott.all_scales_llt_bigOmega_and_omega
+#print axioms AllScalesEPSElliott.uniform_quantitative_binary_elliott_normalized
+#print axioms AllScalesEPSElliott.uniform_quantitative_binary_elliott_unnormalized
+#print axioms AllScalesEPSElliott.fixed_h_l_quantitative_binary_elliott
+#print axioms AllScalesEPSElliott.uniform_quantitative_inverse_theorem
+#print axioms AllScalesEPSElliott.moving_liouville_mobius_vs_arbitrary_multiplicative
+#print axioms AllScalesEPSElliott.dyadic_and_near_full_interval_elliott
+#print axioms AllScalesEPSElliott.stage1_high_frequency_from_stage2
+#print axioms AllScalesEPSElliott.legendre_complete_shifted_sum_neg_one
+#print axioms AllScalesEPSElliott.primorial_no_loss_ap_counterexample
+#print axioms AllScalesEPSElliott.dead_band_kills_all_band_mass
+#print axioms AllScalesEPSElliott.p_div_h_path_return_counterexample
+#print axioms AllScalesEPSElliott.unrestricted_h_crt_counterexample
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let allowed := #[``propext, ``Classical.choice, ``Quot.sound]
+  let mut names : Std.HashSet Name := {}
+  for mod in env.header.moduleNames, data in env.header.moduleData do
+    unless (`AllScalesEPSElliott).isPrefixOf mod do continue
+    for info in data.constants do
+      if info matches .thmInfo _ then
+        unless isPrivateName info.name do
+          names := names.insert info.name
+  if names.isEmpty then throwError "No project theorems were imported."
+  for name in names.toArray.qsort Name.lt do
+    let deps ← collectAxioms name
+    unless deps.all allowed.contains do
+      throwError "{name} has an unapproved logical dependency in {deps}"
+    elabCommand (← `(#print axioms $(mkIdent name)))
+  logInfo m!"Verified the allowed dependencies of {names.size} distinct public kernel theorems."

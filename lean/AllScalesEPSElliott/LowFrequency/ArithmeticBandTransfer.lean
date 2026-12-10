@@ -97,7 +97,7 @@ private theorem count_factor_sum (mode : PrimeCountMode) (n : ℕ) :
     calc _ = ∑ _p ∈ n.primeFactors, 1 := by simp
          _ = _ := sum_congr rfl (fun p hp ↦ by rw [ite_eq_right (Finsupp.mem_support_iff.mp hp)])
 
-private theorem above_factor_sum (z n : ℕ) :
+theorem bigOmegaAbove_factor_sum (z n : ℕ) :
     bigOmegaAbove z n = ∑ p ∈ n.primeFactors.filter (z < ·), n.factorization p := by
   rw [bigOmegaAbove, bigOmega, ArithmeticFunction.cardFactors_eq_sum_factorization, roughPart,
     Nat.factorization_div (smoothPart_dvd z n)]
@@ -129,7 +129,7 @@ theorem modeCount_truncation {z n : ℕ} (hn : 0 < n) (hz : 1 < z) (mode : Prime
   simp only [not_le] at hsum
   rw [← hb, ← count_factor_sum] at hsum
   have htail : ∑ p ∈ n.primeFactors.filter (z<·), modeMultiplicity mode (n.factorization p) ≤ bigOmegaAbove z n := by
-    rw [above_factor_sum z n]
+    rw [bigOmegaAbove_factor_sum z n]
     apply sum_le_sum
     intro p _
     cases mode <;> simp only [modeMultiplicity]

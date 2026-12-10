@@ -9,7 +9,7 @@ namespace AllScalesEPSElliott
 open Filter Real Finset
 noncomputable section
 
-private theorem distance_monotone (f g : ℕ → ℂ) (hf : ∀ p, p.Prime → ‖f p‖ ≤ 1)
+theorem squaredDistance_mono_of_bounded (f g : ℕ → ℂ) (hf : ∀ p, p.Prime → ‖f p‖ ≤ 1)
     (hg : ∀ p, ‖g p‖ ≤ 1) : Monotone (squaredDistance f g) := by
   intro X Y hxy
   have hsub : primesTo X ⊆ primesTo Y := fun _ hp =>
@@ -32,7 +32,7 @@ theorem mrt_distance_of_phase_bound {X Y Q b : ℝ} {f : ℕ → ℂ} (hxy : X/2
   · exact ⟨_, 1, Nat.zero_lt_one, by simpa using hQ, 1, 0, by simpa using hY, rfl⟩
   · rintro v ⟨q,hq,hqQ,χ,t,ht,rfl⟩
     let : NeZero q := ⟨hq.ne'⟩
-    exact (h q hq hqQ χ t ht).trans (distance_monotone _ _ hf (norm_twistedChar_le χ t) hxy)
+    exact (h q hq hqQ χ t ht).trans (squaredDistance_mono_of_bounded _ _ hf (norm_twistedChar_le χ t) hxy)
 
 theorem high_frequency_short_sums (hM : MertensInput) (hV : ColemanVKPrimeSumInput)
     (hP : ClassicalPNTPrimeSumInput) (hMRT : MRTShortExponentialInput) :

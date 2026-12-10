@@ -116,7 +116,7 @@ theorem tauClassStarts_sum (N w : ℕ) (T H : ℝ) :
   change (_ ∧ _ = tauClassShift (pairAt w n)) ∧ pairAt w n = j ↔ _ ∧ pairAt w n = j ∧ _
   by_cases hj : pairAt w n = j <;> simp [hj,and_comm]
 
-private theorem shifted_tau_tail (w N : ℕ) (hN : 0 < N) (H : ℝ) :
+theorem tau_shifted_divisor_tail (w N : ℕ) (hN : 0 < N) (H : ℝ) :
     let D := (range (2*N)).filter (fun k => H < (tau (smoothPart w (k+1)):ℝ))
     let E := (Ico N (2*N)).filter (fun n =>
       H < (tau (smoothPart w n):ℝ) ∨ H < (tau (smoothPart w (n+1)):ℝ))
@@ -207,7 +207,7 @@ theorem tau_smooth_class_reduction (hM : MertensInput) (hR : SmoothNumberTailInp
   have hfst := hw (2*N) H hH
   let Hset := (range (2*N)).filter (fun k => H < (tau (smoothPart w (k+1)):ℝ))
   change (Hset.card:ℝ) ≤ _ at hfst
-  have hsh : F.card ≤ Hset.card + Hset.card := shifted_tau_tail w N hN H
+  have hsh : F.card ≤ Hset.card + Hset.card := tau_shifted_divisor_tail w N hN H
   have hsum : E.card ≤ R.card+A.card+F.card :=
     (Finset.card_union_le ..).trans (Nat.add_le_add_right (Finset.card_union_le ..) _)
   have hh : (E.card:ℝ) ≤ R.card+(A.card:ℝ)+(F.card:ℝ) := by exact_mod_cast hsum

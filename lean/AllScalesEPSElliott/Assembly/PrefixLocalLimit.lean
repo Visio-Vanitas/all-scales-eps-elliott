@@ -10,12 +10,16 @@ namespace AllScalesEPSElliott
 open Filter Finset Real
 noncomputable section
 
-private theorem dyadic_rounding {x : ℝ} (hx : 1 ≤ x) (mode : PrimeCountMode) (m : ℤ) :
-    |(dyadicDiffCount (modeCount mode) m x:ℝ) - dyadicDifferenceCount ⌈x⌉₊ mode m| ≤ 1 := by
+/-- Count integer dyadic shifts of any arithmetic function. -/
+def integerDyadicDiffCount (N : ℕ) (f : ℕ → ℕ) (m : ℤ) : ℕ :=
+  ((Ico N (2*N)).filter fun n => (f (n+1):ℤ) - f n = m).card
+
+private theorem dyadic_rounding {x : ℝ} (hx : 1 ≤ x) (f : ℕ → ℕ) (m : ℤ) :
+    |(dyadicDiffCount f m x:ℝ) - integerDyadicDiffCount ⌈x⌉₊ f m| ≤ 1 := by
   let N := ⌈x⌉₊
   let A := ((Icc 1 ⌊2*x⌋₊).filter fun (n : ℕ) =>
-    x ≤ n ∧ (n:ℝ) < 2*x ∧ modeDifference mode n = m)
-  let B := (Ico N (2*N)).filter fun n => modeDifference mode n = m
+    x ≤ n ∧ (n:ℝ) < 2*x ∧ (f (n+1):ℤ)-f n = m)
+  let B := (Ico N (2*N)).filter fun n => (f (n+1):ℤ)-f n = m
   have hxN : x ≤ (N:ℝ) := Nat.le_ceil _
   have hN : (N:ℝ) < x+1 := Nat.ceil_lt_add_one (by linarith)
   have hsub : A ⊆ B := by
@@ -76,15 +80,15 @@ private theorem gaussian_comparison {X N : ℝ} (hX : 16 ≤ X)
   gcongr
   linarith only [hl]
 
-/-- Exception-free transfer from integer dyadic counts to every real prefix
-with the same absolute error exponent, simultaneously for all lattice points. -/
-theorem prefix_llt_of_dyadic (hd :
-    ∃ C > (0:ℝ), ∀ᶠ N : ℕ in atTop, ∀ (mode : PrimeCountMode) (m : ℤ),
+/-- Uniform dyadic-to-prefix transfer for a family of arithmetic functions with
+Gaussian main terms scaled by constants in the unit interval. -/
+theorem prefix_family_of_dyadic_gaussian {ι : Type*} (f : ι → ℕ → ℕ) (m : ι → ℤ) (d : ι → ℝ)
+    (hd₀ : ∀ i, 0 ≤ d i) (hd₁ : ∀ i, d i ≤ 1)
+    (hd : ∃ C > (0:ℝ), ∀ᶠ N : ℕ in atTop, ∀ i,
       let u := log (log N)
-      |(dyadicDifferenceCount N mode m:ℝ)/N - latticeGaussianMass u m| ≤ C/u^(5/8:ℝ)) :
-    ∃ K > (0:ℝ), ∀ᶠ X : ℝ in atTop, ∀ (mode : PrimeCountMode) (m : ℤ),
-      let u := log (log X)
-      |(countDiff (modeCount mode) X m:ℝ)/X - gaussianDensity u m| ≤ K/u^(5/8:ℝ) := by
+      |(integerDyadicDiffCount N (f i) (m i):ℝ)/N - d i*latticeGaussianMass u (m i)| ≤ C/u^(5/8:ℝ)) :
+    ∃ K > (0:ℝ), ∀ᶠ X : ℝ in atTop, ∀ i, let u := log (log X)
+      |(countDiff (f i) X (m i):ℝ)/X - d i*gaussianDensity u (m i)| ≤ K/u^(5/8:ℝ) := by
   obtain ⟨C,hC,hN⟩ := hd
   obtain ⟨N₀,hN₀⟩ := eventually_atTop.mp hN
   let D := 8+4*C+24*log 4
@@ -94,7 +98,7 @@ theorem prefix_llt_of_dyadic (hd :
   filter_upwards [eventually_ge_atTop (16:ℝ),
     (tendsto_log_atTop.comp tendsto_log_atTop).eventually_ge_atTop (max 2 (2*log 4)),
     (tendsto_sqrt_atTop.atTop_div_const (by norm_num : (0:ℝ)<2)).eventually_ge_atTop (N₀:ℝ)]
-    with X hX hU₀ hcut mode m
+    with X hX hU₀ hcut i
   let U := log (log X)
   let P := U^(5/8:ℝ)
   change max 2 (2*log 4) ≤ U at hU₀
@@ -104,9 +108,13 @@ theorem prefix_llt_of_dyadic (hd :
   have hPu : P ≤ U := rpow_le_self_of_one_le (by linarith) (by norm_num)
   have hXpos : 0 < X := by linarith
   have hpX : P ≤ 2*√X := hPu.trans (upper_scale hX)
-  have hG := gaussian_bdd (show 1 ≤ U by linarith) m
+  let density (t : ℝ) := d i * gaussianDensity t (m i)
+  have hG : |density U| ≤ 1 := by
+    rw [abs_mul, abs_of_nonneg (hd₀ i)]
+    exact (mul_le_of_le_one_left (abs_nonneg _) (hd₁ i)).trans
+      (gaussian_bdd (show 1 ≤ U by linarith) (m i))
   have hblock (x : ℝ) (hx : x ∈ Set.Icc (√X/2) (X/2)) :
-      |(dyadicDiffCount (modeCount mode) m x:ℝ)-x*gaussianDensity U m| ≤ x*(D/P) := by
+      |(dyadicDiffCount (f i) (m i) x:ℝ)-x*density U| ≤ x*(D/P) := by
     let N := ⌈x⌉₊
     let V := log (log N)
     have hx1 : 1 ≤ x := by nlinarith only [hx.1, Real.sq_sqrt hXpos.le, hX, Real.sqrt_nonneg X]
@@ -115,8 +123,8 @@ theorem prefix_llt_of_dyadic (hd :
     have hn0 : 0 < (N:ℝ) := by linarith
     have hnX : (N:ℝ) ≤ X := by linarith [hx.2]
     have hNd : N₀ ≤ N := by exact_mod_cast (le_trans hcut (hx.1.trans hxn))
-    have hs := hN₀ N hNd mode m
-    change |(dyadicDifferenceCount N mode m:ℝ)/N-gaussianDensity V m| ≤ C/(V^(5/8:ℝ)) at hs
+    have hs := hN₀ N hNd i
+    change |(integerDyadicDiffCount N (f i) (m i):ℝ)/N-density V| ≤ C/(V^(5/8:ℝ)) at hs
     have hUlow := (dyadic_loglog_variation hX hx).1.trans
       (log_le_log (log_pos (by nlinarith only [hX, hx.1, sq_sqrt hXpos.le, sqrt_nonneg X] : 1 < x))
         (log_le_log (by linarith) hxn))
@@ -128,22 +136,27 @@ theorem prefix_llt_of_dyadic (hd :
     have hsig : P ≤ (√U)^3 := by
       rw [sqrt_eq_rpow, ← rpow_mul_natCast (by linarith : 0 ≤ U)]
       exact rpow_le_rpow_of_exponent_le (by linarith) (by norm_num)
-    have hS : |(dyadicDifferenceCount N mode m:ℝ)/N-gaussianDensity U m| ≤
+    have hdif : |density V - density U| ≤ 12*log 4 / (√U)^3 := by
+      change |d i * _ - d i * _| ≤ _
+      rw [← mul_sub, abs_mul, abs_of_nonneg (hd₀ i)]
+      exact (mul_le_of_le_one_left (abs_nonneg _) (hd₁ i)).trans
+        (gaussian_comparison hX hU' (hx.1.trans hxn) hnX (m i))
+    have hS : |(integerDyadicDiffCount N (f i) (m i):ℝ)/N-density U| ≤
         (2*C+12*log 4)/P := by
-      apply (abs_sub_le _ (gaussianDensity V m) _).trans ((add_le_add hs
-        (gaussian_comparison hX hU' (hx.1.trans hxn) hnX m)).trans _)
+      apply (abs_sub_le _ (density V) _).trans ((add_le_add hs
+        hdif).trans _)
       rw [add_div]
       exact add_le_add ((div_le_div_iff₀ (rpow_pos_of_pos (by linarith) _) hP).mpr
         (by nlinarith only [mul_le_mul_of_nonneg_left hVpow hC.le])) (div_le_div_of_nonneg_left
           (by positivity) hP hsig)
-    have he := abs_sub_le (dyadicDiffCount (modeCount mode) m x:ℝ) (dyadicDifferenceCount N mode m)
-      (x*gaussianDensity U m)
-    have hb := abs_sub_le (dyadicDifferenceCount N mode m:ℝ) ((N:ℝ)*gaussianDensity U m) (x*gaussianDensity U m)
-    have hround := dyadic_rounding hx1 mode m
+    have he := abs_sub_le (dyadicDiffCount (f i) (m i) x:ℝ) (integerDyadicDiffCount N (f i) (m i))
+      (x*density U)
+    have hb := abs_sub_le (integerDyadicDiffCount N (f i) (m i):ℝ) ((N:ℝ)*density U) (x*density U)
+    have hround := dyadic_rounding hx1 (f i) (m i)
     have hS' := mul_le_mul_of_nonneg_left hS hn0.le
     rw [← abs_of_nonneg hn0.le, ← abs_mul] at hS'
     simp only [abs_of_nonneg hn0.le, mul_sub, mul_div_cancel₀ _ hn0.ne'] at hS'
-    have hG' : |(N:ℝ)*gaussianDensity U m-x*gaussianDensity U m| ≤ 1 := by
+    have hG' : |(N:ℝ)*density U-x*density U| ≤ 1 := by
       rw [← sub_mul,abs_mul,abs_of_nonneg (sub_nonneg.mpr hxn)]
       exact (mul_le_of_le_one_right (sub_nonneg.mpr hxn) hG).trans (by linarith)
     apply (he.trans (add_le_add hround (hb.trans (add_le_add hS' hG')))).trans
@@ -152,17 +165,40 @@ theorem prefix_llt_of_dyadic (hd :
     field_simp
     nlinarith only [hpX,hx.1, hC, hlog4, mul_le_mul_of_nonneg_right
       (show (N:ℝ) ≤ 2*x by linarith) (show 0 ≤ 2*C+12*log 4 by positivity)]
-  have h := countDiff_of_dyadic (by linarith only [hX]) (div_nonneg hD hP.le) _ m hblock
-  change |(countDiff _ X m:ℝ)/X - gaussianDensity U m| ≤ (D+6)/P
-  rw [← mul_div_cancel_right₀ (gaussianDensity U m) hXpos.ne', ← sub_div, abs_div, abs_of_pos hXpos]
-  rw [mul_comm (gaussianDensity U m) X]
+  have h := countDiff_of_dyadic (by linarith only [hX]) (div_nonneg hD hP.le) (f i) (m i) hblock
+  change |(countDiff (f i) X (m i):ℝ)/X - density U| ≤ (D+6)/P
+  rw [← mul_div_cancel_right₀ (density U) hXpos.ne', ← sub_div, abs_div, abs_of_pos hXpos]
+  rw [mul_comm (density U) X]
   apply (div_le_iff₀ hXpos).mpr (h.trans _)
   field_simp
   have hroot := sqrt_nonneg X
   have hroot1 := Real.one_le_sqrt.mpr (show 1 ≤ X by linarith)
   nlinarith only [mul_le_mul_of_nonneg_right hG hroot, mul_le_mul_of_nonneg_right
-    hpX (mul_nonneg hroot (by positivity : 0 ≤ 1+|gaussianDensity U m|)),
+    hpX (mul_nonneg hroot (by positivity : 0 ≤ 1+|density U|)),
     hroot1, hpX, hX, sq_sqrt hXpos.le, mul_le_mul_of_nonneg_right hG hXpos.le]
+/-- Simultaneous transfer for both prime-counting modes and all shifts. -/
+theorem prefix_llt_of_dyadic (hd :
+    ∃ C > (0:ℝ), ∀ᶠ N : ℕ in atTop, ∀ (mode : PrimeCountMode) (m : ℤ),
+      let u := log (log N)
+      |(dyadicDifferenceCount N mode m:ℝ)/N - latticeGaussianMass u m| ≤ C/u^(5/8:ℝ)) :
+    ∃ K > (0:ℝ), ∀ᶠ X : ℝ in atTop, ∀ (mode : PrimeCountMode) (m : ℤ),
+      let u := log (log X)
+      |(countDiff (modeCount mode) X m:ℝ)/X - gaussianDensity u m| ≤ K/u^(5/8:ℝ) := by
+  obtain ⟨C,hC,H⟩ := hd
+  have H' : ∀ᶠ N : ℕ in atTop, ∀ i : PrimeCountMode × ℤ, let u := log (log N)
+      |(integerDyadicDiffCount N (modeCount i.1) i.2:ℝ)/N -
+        1*latticeGaussianMass u i.2| ≤ C/u^(5/8:ℝ) := by
+    filter_upwards [H] with N hN i
+    have he : integerDyadicDiffCount N (modeCount i.1) i.2 = dyadicDifferenceCount N i.1 i.2 := by
+      apply congrArg Finset.card
+      ext n
+      exact ⟨fun hn => mem_filter.mpr (mem_filter.mp hn), fun hn => mem_filter.mpr (mem_filter.mp hn)⟩
+    simpa only [one_mul,he] using hN i.1 i.2
+  obtain ⟨K,hK,hp⟩ := prefix_family_of_dyadic_gaussian (fun i : PrimeCountMode × ℤ => modeCount i.1)
+    Prod.snd (fun _ => 1) (fun _ => zero_le_one) (fun _ => le_rfl) ⟨C,hC,H'⟩
+  refine ⟨K,hK,hp.mono fun X hX mode m => ?_⟩
+  simpa only [one_mul] using hX (mode,m)
+
 /-- The all-real-prefix LLT reduces to one remaining high-frequency bound
 for the original, unaveraged arithmetic correlation. -/
 theorem prefix_llt_of_high_frequency (hF : FundamentalSieveLemmaInput)

@@ -26,7 +26,7 @@ private theorem omitted_difference {z n : ℕ} (hz : 1 < z) (hn : 0 < n) (mode :
   push_cast at h₃ ⊢
   constructor <;> linarith only [h₃,h₄,(Nat.cast_le (α:=ℝ)).mpr h₀,(Nat.cast_le (α:=ℝ)).mpr h₂]
 
-private theorem env_range {R : ℝ} (hR : 1 ≤ R) (j : ℤ) :
+theorem latticeEnvelope_range {R : ℝ} (hR : 1 ≤ R) (j : ℤ) :
     0 ≤ latticeEnvelope R j ∧ latticeEnvelope R j ≤ 1 := by
   constructor
   · unfold latticeEnvelope; positivity
@@ -34,19 +34,19 @@ private theorem env_range {R : ℝ} (hR : 1 ≤ R) (j : ℤ) :
     have H := mul_self_le_mul_self (show 0 ≤ R by linarith) (le_add_of_nonneg_right (abs_nonneg (j:ℝ)))
     nlinarith only [H,mul_nonneg (show 0 ≤ R by linarith) (sub_nonneg.mpr hR)]
 
-private theorem env_model (M : Measure ℤ) [IsFiniteMeasure M] {P R : ℝ} (hR : 1 ≤ R)
+theorem integral_latticeEnvelope_le (M : Measure ℤ) [IsFiniteMeasure M] {P R : ℝ} (hR : 1 ≤ R)
     (hP : 0 ≤ P) (hcap : ∀ k, M.real {k} ≤ P) (m : ℤ) :
     (∫ k, latticeEnvelope R (k-m) ∂M) ≤ 4*P := by
   have he := latticeEnvelope_bound hR
   have hint := Integrable.of_bound (μ:=M) (f:=fun k:ℤ ↦ latticeEnvelope R (k-m))
     (measurable_of_countable _).aestronglyMeasurable 1 (.of_forall fun k ↦ by
-      simpa [Real.norm_eq_abs, abs_of_nonneg (env_range hR _).1] using (env_range hR (k-m)).2)
+      simpa [Real.norm_eq_abs, abs_of_nonneg (latticeEnvelope_range hR _).1] using (latticeEnvelope_range hR (k-m)).2)
   rw [integral_countable hint]
   have H := (Equiv.addLeft m).tsum_eq (fun n : ℤ ↦ M.real {n} • latticeEnvelope R (n-m))
   simp only [Equiv.coe_addLeft, add_sub_cancel_left, smul_eq_mul] at H ⊢
   rw [← H]
-  have hpoint (n : ℤ) := mul_le_mul_of_nonneg_right (hcap (m+n)) (env_range hR n).1
-  have hss := (he.1.mul_left P).of_nonneg_of_le (fun n ↦ mul_nonneg measureReal_nonneg (env_range hR n).1) hpoint
+  have hpoint (n : ℤ) := mul_le_mul_of_nonneg_right (hcap (m+n)) (latticeEnvelope_range hR n).1
+  have hss := (he.1.mul_left P).of_nonneg_of_le (fun n ↦ mul_nonneg measureReal_nonneg (latticeEnvelope_range hR n).1) hpoint
   apply (hss.tsum_le_tsum hpoint (he.1.mul_left P)).trans
   rw [tsum_mul_left, mul_comm 4]; exact mul_le_mul_of_nonneg_left he.2 hP
 
@@ -104,14 +104,14 @@ theorem dyadic_smoothing_reduction (hF : FundamentalSieveLemmaInput) (hT : Smoot
   have HE := H hN hv hvN hz hzc (S:=z.primesLE) (by rfl) mode (fun k ↦ (E k:ℂ))
     (by norm_num : (0:ℝ) ≤ 1) (fun k ↦ by
       change ‖((latticeEnvelope R (k-m) : ℝ) : ℂ)‖ ≤ 1
-      rw [Complex.norm_real,Real.norm_eq_abs,abs_of_nonneg (env_range hR _).1]
-      exact (env_range hR (k-m)).2)
+      rw [Complex.norm_real,Real.norm_eq_abs,abs_of_nonneg (latticeEnvelope_range hR _).1]
+      exact (latticeEnvelope_range hR (k-m)).2)
   have henv : (∑ n ∈ I, E (b n)) ≤ N*(4*P+A*exp (-c*v)) := by
     have heq : (∑ n ∈ I, (E (b n):ℂ)) - N*∫ k, (E k:ℂ) ∂M =
         ↑((∑ n ∈ I, E (b n)) - N*∫ k, E k ∂M) := by push_cast; rw [integral_complex_ofReal]
     change ‖(∑ n ∈ I, (E (b n):ℂ)) - N*∫ k, (E k:ℂ) ∂M‖ ≤ _ at HE
     rw [heq, Complex.norm_real, Real.norm_eq_abs, one_mul] at HE
-    have heM := env_model M hR hP hcap m
+    have heM := integral_latticeEnvelope_le M hR hP hcap m
     change (∫ k, E k ∂M) ≤ 4*P at heM
     linarith only [(abs_le.mp HE).2,mul_le_mul_of_nonneg_left heM (Nat.cast_nonneg N)]
   have hpt (n : ℕ) (hn : n ∈ I) :
@@ -128,7 +128,7 @@ theorem dyadic_smoothing_reduction (hF : FundamentalSieveLemmaInput) (hT : Smoot
     have heq : ((b n-m : ℤ):ℝ)+h = (modeDifference mode n:ℝ)-m := by dsimp [h]; push_cast; ring
     have hh' := hpert hp (b n-m) h (hh.trans hε1)
     rw [heq, Int.cast_sub] at hh'
-    exact hh'.trans (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hh hD) (env_range hR _).1)
+    exact hh'.trans (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hh hD) (latticeEnvelope_range hR _).1)
   have hd : ‖(∑ n ∈ I, φ (modeDifference mode n)) - ∑ n ∈ I, φ (b n)‖ ≤ D*ε*(N*(4*P+A*exp (-c*v))) := by
     rw [← sum_sub_distrib]
     apply (norm_sum_le _ _).trans ((sum_le_sum hpt).trans ?_)

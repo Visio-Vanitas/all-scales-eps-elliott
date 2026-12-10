@@ -79,7 +79,7 @@ def dyadicSmoothPair (z n : ℕ) := (smoothPart z n, smoothPart z (n+1))
 
 def smoothState (z : ℕ) (j : ℕ × ℕ) := (fun p : Nat.primesLE z ↦ pairValuation j.1 j.2 p)
 
-private theorem state_admissible {z n : ℕ} (hn : 0 < n) : admissibleSmoothPair z (dyadicSmoothPair z n) := by
+theorem dyadicSmoothPair_admissible {z n : ℕ} (hn : 0 < n) : admissibleSmoothPair z (dyadicSmoothPair z n) := by
   have hs (m p : ℕ) (hp : p ∈ (smoothPart z m).primeFactors) : p ≤ z := by
     obtain ⟨q,hq,hd⟩ := ((Nat.prime_of_mem_primeFactors hp).prime.dvd_finsetProd_iff (S:=m.primeFactors.filter (· ≤ z)) (fun q ↦ q ^ m.factorization q)).mp
       (Nat.dvd_of_mem_primeFactors hp : p ∣ smoothPart z m)
@@ -115,7 +115,7 @@ theorem smoothPair_dyadic_test_transfer (hF : FundamentalSieveLemmaInput) (hT : 
   have hs (d : ℕ × ℕ) (hd : d ∈ S) : admissibleSmoothPair z d ∧ (d.1:ℝ) ≤ T ∧ (d.2:ℝ) ≤ T := by
     obtain ⟨n,hn',rfl⟩ := mem_image.mp hd
     obtain ⟨hi,hg⟩ := mem_filter.mp hn'
-    exact ⟨state_admissible (hn n hi),hg⟩
+    exact ⟨dyadicSmoothPair_admissible (hn n hi),hg⟩
   have probs (i : Nat.primesLE z) : IsProbabilityMeasure (jumpLaw .total ((i:ℕ):ℝ)⁻¹) :=
     jumpLaw_isProbability _ (by positivity) (by
       rw [one_div]
