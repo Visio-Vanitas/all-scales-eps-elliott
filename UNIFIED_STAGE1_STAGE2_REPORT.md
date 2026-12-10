@@ -23,7 +23,7 @@
 | `SmoothNumberTailInput` | 单个整数光滑部分的 Rankin 型尾界，用于 Stage 1 |
 | `OpenAI007WordwiseTraceAndCutInput` | 无相位算术边的逐词期望绝对值之和、两端删边的非负包络，以及测试向量所需的截断站点权重均值 |
 
-007 原文对固定 $h,l$ 陈述非回溯矩估计。新接口采用其证明中的逐词上界，并把截断 $Q$、跳选素数带及移动 $h,l$ 的一致性作为 Sol 审核过的扩展显式列为前提。该扩展本身未在本仓库重新证明。$C_1,C_2,C_{\rm cut}$ 在 $A,W,L$、块和函数之前量化。测试权重均值为有限律对平移整数区间的截断权重比较。接口不量化积性函数或边相位，也不假设压缩算子范数、双线性估计或最终相关界。[007 的取迹证明](https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/preprints/Ordinary-two-point-correlations-of-multiplicative-functions-September-24-2026/build/quantitative/04-paths-trace.tex) · [算术图和逐词矩的 Lean 定义](lean/AllScalesEPSElliott/Stage2Elliott/ArithmeticGraph.lean) · [Sol 的参数审核](../goldbach-factgraph/probes/2026-12-10-stage2-uniform-quantitative-elliott/sol_stage2_redteam_report.md)
+007 原文对固定 $h,l$ 陈述非回溯矩估计。新接口采用其证明中的逐词上界，并把截断 $Q$、跳选素数带及移动 $h,l$ 的一致性作为 Sol 审核过的扩展显式列为前提。该扩展本身未在本仓库重新证明。$C_1,C_2,C_{\rm cut}$ 在 $A,W,L$、块和函数之前量化。测试权重均值为有限律对平移整数区间的截断权重比较。接口不量化积性函数或边相位，也不假设压缩算子范数、双线性估计或最终相关界。[007 的取迹证明](https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/preprints/Ordinary-two-point-correlations-of-multiplicative-functions-September-24-2026/build/quantitative/04-paths-trace.tex) · [算术图和逐词矩的 Lean 定义](lean/AllScalesEPSElliott/Stage2Elliott/ArithmeticGraph.lean) · [论文附录 A 自洽证明](paper/main.pdf)
 
 ## Stage 2 证明链
 
@@ -55,4 +55,4 @@
 
 [VerifyAll.lean](lean/AllScalesEPSElliott/VerifyAll.lean) 从导入模块的内核声明枚举公开定理，逐个运行 `#print axioms`，并在出现白名单以外的依赖时使检查失败。允许集合为 `{propext, Classical.choice, Quot.sound}`。单独执行 `timeout 180 lake env lean lean/AllScalesEPSElliott/VerifyAll.lean` 得到相同结论。全部 Lean/Lake 调用设有 180 秒超时，项目编译由互斥锁串行执行。
 
-另行遍历最终证明项，核对了联合 Elliott 定理到 15 个指定中间结果、$\tau$ 主定理到 9 个中间结果、联合局部极限定理到 2 个中间结果的传递依赖。复跑 Stage 1 数学检查脚本通过；Stage 2 红队脚本的标准输出与归档结果逐字节一致。[Stage 1 检查脚本](scripts/verify_stage1_math.py) · [Stage 2 检查脚本](../goldbach-factgraph/probes/2026-12-10-stage2-uniform-quantitative-elliott/verify_stage2_redteam.py)
+另行遍历最终证明项，核对了联合 Elliott 定理到 15 个指定中间结果、$\tau$ 主定理到 9 个中间结果、联合局部极限定理到 2 个中间结果的传递依赖。复跑 Stage 1 数学检查脚本通过；Stage 2 红队脚本的标准输出与归档结果逐字节一致。[Stage 1 检查脚本](scripts/verify_stage1_math.py) · [Stage 2 检查脚本](scripts/verify_stage2_redteam.py)

@@ -1,3 +1,12 @@
 .lake/
 *.log
 __pycache__/
+*.pyc
+.DS_Store
+CODEX_*_BRIEF.md
+codex_*_last_msg.md
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.out
+paper/*.toc
