@@ -1,13 +1,5 @@
 import Mathlib
 
-set_option Elab.async false
-
-/-!
-Vendored from `CGandGameEngineLearner/goldbach-proofs` (Apache-2.0 License)
-Upstream path: `lean/Conjectures/Erdos/EpsOai007TruncatedSiteWeight.lean`
-Upstream commit: `22b6047970b32bf741b4381b3250bb02f847ca40`
--/
-
 namespace Conjectures.Erdos.TSWAux
 
 theorem e_bound (Q : Finset ℕ) (D : ℕ) :

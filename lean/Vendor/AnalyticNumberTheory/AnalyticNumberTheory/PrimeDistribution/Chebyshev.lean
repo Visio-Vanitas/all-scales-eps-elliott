@@ -1,5 +1,5 @@
-import AllScalesEPSElliott.Community.GoldbachProofs.AnalyticToolsSummationAbel
-import AllScalesEPSElliott.Community.GoldbachProofs.AnalyticToolsSummationEulerMaclaurin
+import AnalyticNumberTheory.AnalyticTools.Summation.Abel
+import AnalyticNumberTheory.AnalyticTools.Summation.EulerMaclaurin
 import Mathlib.NumberTheory.Chebyshev
 import Mathlib.NumberTheory.EulerProduct.DirichletLSeries
 import Mathlib.NumberTheory.Harmonic.GammaDeriv
@@ -8,17 +8,27 @@ import Mathlib.NumberTheory.LSeries.RiemannZeta
 import Mathlib.Analysis.Normed.Group.Tannery
 import Mathlib.NumberTheory.SumPrimeReciprocals
 
-set_option Elab.async false
-
 /-!
-Vendored from `CGandGameEngineLearner/goldbach-proofs` (Apache-2.0 License)
-Upstream path: `lean/Conjectures/Goldbach/MertensGuinandWeilAndLittlewoodS/PrimeDistributionChebyshev.lean`
-Upstream commit: `b8f12b89085a8e17c41dca5b8c5e281e3284838a`
+# Chebyshev Functions and Mertens' Theorems
+
+This file develops the classical elementary theory of prime distribution around the Chebyshev
+functions `Chebyshev.psi` (`ψ`), `Chebyshev.theta` (`θ`), and the real-valued prime counting
+function `primePi` (`π`):
+
+- Unified API around `Nat.primeCounting`, `Chebyshev.theta`, and `Chebyshev.psi`, including
+  monotonicity, positivity, and summation formulas over `Finset.Icc 1 ⌊x⌋₊` and `Nat.primesLE`.
+- Quantitative Abel-summation equivalence identities relating `primePi`, `theta`, and `psi`,
+  including the logarithmic-integral error transfer identity and explicit `O(√x)` / `O(x / log² x)`
+  remainder bounds.
+- Explicit Chebyshev upper and lower bounds for `psi`, `theta`, and `primePi`.
+- Rigorous proofs of all three Mertens' theorems (with explicit remainder constants and asymptotic
+  forms):
+  1. `mertens_first_theorem`: `∑_{p ≤ x} log p / p = log x + O(1)`.
+  2. `mertens_second_theorem`: `∑_{p ≤ x} 1 / p = log (log x) + M + O(1 / log x)`, defining the
+     Meissel–Mertens constant `meisselMertensConstant`.
+  3. `mertens_third_theorem`: `∏_{p ≤ x} (1 - 1 / p) = exp(-γ) / log x * (1 + O(1 / log x))`,
+     deduced via `meisselMertensConstant - ∑' p, (log(1 - 1/p) + 1/p) = γ`.
 -/
--- Ported from AnalyticNumberTheory.PrimeDistribution.Chebyshev in the trusted Migrated/lixiang90 snapshot (author lixiang90); comments stripped, imports renamed.
-
-section
-
 
 noncomputable section
 
@@ -29,18 +39,26 @@ open AnalyticNumberTheory.AnalyticTools.Summation
 
 namespace AnalyticNumberTheory.PrimeDistribution
 
+/-! ### Unified API for `primePi`, `theta`, and `psi` -/
+
+/-- The real-valued prime counting function `π(x)` counting primes `p ≤ x`. -/
 def primePi (x : ℝ) : ℝ := (Nat.primeCounting ⌊x⌋₊ : ℝ)
 
+/-- At a natural number `n`, `primePi n` equals `(Nat.primeCounting n : ℝ)`. -/
 @[simp]
 theorem primePi_natCast (n : ℕ) : primePi (n : ℝ) = (Nat.primeCounting n : ℝ) := by
   simp [primePi]
 
+/-- `primePi x` is always nonnegative. -/
 theorem primePi_nonneg (x : ℝ) : 0 ≤ primePi x :=
   Nat.cast_nonneg _
 
+/-- `primePi` is monotone nondecreasing on `ℝ`. -/
+@[gcongr]
 theorem primePi_mono : Monotone primePi := fun _ _ hxy =>
   Nat.cast_le.mpr (Nat.monotone_primeCounting (Nat.floor_mono hxy))
 
+/-- `primePi x` vanishes for `x < 2`. -/
 theorem primePi_eq_zero_of_lt_two {x : ℝ} (hx : x < 2) : primePi x = 0 := by
   unfold primePi
   have hfl : ⌊x⌋₊ ≤ 1 := by
@@ -50,6 +68,7 @@ theorem primePi_eq_zero_of_lt_two {x : ℝ} (hx : x < 2) : primePi x = 0 := by
       omega
   rw [Nat.primeCounting_eq_zero_iff.mpr hfl, Nat.cast_zero]
 
+/-- `primePi x` is strictly positive for `2 ≤ x`. -/
 theorem primePi_pos {x : ℝ} (hx : 2 ≤ x) : 0 < primePi x := by
   have h2 : (1 : ℝ) ≤ primePi 2 := by
     unfold primePi
@@ -57,32 +76,42 @@ theorem primePi_pos {x : ℝ} (hx : 2 ≤ x) : 0 < primePi x := by
     exact_mod_cast (by decide : 1 ≤ Nat.primeCounting 2)
   exact lt_of_lt_of_le zero_lt_one (h2.trans (primePi_mono hx))
 
+/-- `primePi x` equals the cardinality of `Nat.primesLE ⌊x⌋₊`. -/
 theorem primePi_eq_card_primesLE (x : ℝ) : primePi x = ((Nat.primesLE ⌊x⌋₊).card : ℝ) := by
   simp [primePi, Nat.primesLE_card_eq_primeCounting]
 
+/-- `primePi x` expressed as the sum of `1` over primes `p ≤ x`. -/
 theorem primePi_eq_sum (x : ℝ) : primePi x = ∑ _p ∈ Nat.primesLE ⌊x⌋₊, (1 : ℝ) := by
   simp [primePi_eq_card_primesLE]
 
+/-- `Chebyshev.psi x` expressed as a sum over `Finset.Icc 1 ⌊x⌋₊`. -/
 theorem psi_eq_sum_Icc (x : ℝ) : Chebyshev.psi x = ∑ n ∈ Finset.Icc 1 ⌊x⌋₊, Λ n := by
   rw [Chebyshev.psi, ← Finset.Icc_add_one_left_eq_Ioc, zero_add]
 
+/-- `Chebyshev.theta x` expressed as a sum over `Nat.primesLE ⌊x⌋₊`. -/
 theorem theta_eq_sum_primesLE (x : ℝ) :
     Chebyshev.theta x = ∑ p ∈ Nat.primesLE ⌊x⌋₊, Real.log p :=
   Chebyshev.theta_eq_sum_primesLE x
 
+/-- `Chebyshev.theta x` expressed as a filtered sum over `Finset.Icc 1 ⌊x⌋₊`. -/
 theorem theta_eq_sum_Icc (x : ℝ) :
     Chebyshev.theta x = ∑ p ∈ Finset.Icc 1 ⌊x⌋₊ with p.Prime, Real.log p := by
   rw [Chebyshev.theta, Finset.sum_filter, Finset.sum_filter, ← Finset.Icc_add_one_left_eq_Ioc,
     zero_add]
 
+/-- Basic comparison `θ(x) ≤ ψ(x)` for all `x : ℝ`. -/
 theorem theta_le_psi (x : ℝ) : Chebyshev.theta x ≤ Chebyshev.psi x :=
   Chebyshev.theta_le_psi x
 
+/-- Basic comparison `θ(x) ≤ π(x) * log x` for all `x : ℝ`. -/
 theorem theta_le_primePi_mul_log (x : ℝ) : Chebyshev.theta x ≤ primePi x * Real.log x := by
   simpa [primePi] using Chebyshev.theta_le_pi_mul_log' x
 
+/-- Basic comparison `ψ(x) ≤ π(x) * log x` for all `x : ℝ`. -/
 theorem psi_le_primePi_mul_log (x : ℝ) : Chebyshev.psi x ≤ primePi x * Real.log x := by
   simpa [primePi] using Chebyshev.psi_le_primeCounting_mul_log' x
+
+/-! ### Quantitative Abel-Summation Equivalence Lemmas -/
 
 private theorem intervalIntegrable_inv_log (x : ℝ) (hx : 2 ≤ x) :
     IntervalIntegrable (fun t : ℝ => (Real.log t)⁻¹) volume 2 x := by
@@ -106,11 +135,13 @@ private theorem intervalIntegrable_log_div_mul_log_sq (x : ℝ) (hx : 2 ≤ x) :
     mul_ne_zero (lt_of_lt_of_le zero_lt_two ht.1).ne'
       (pow_ne_zero 2 (Real.log_pos (lt_of_lt_of_le one_lt_two ht.1)).ne')
 
+/-- Expresses `primePi x` in terms of `Chebyshev.theta` for `2 ≤ x` via Abel summation. -/
 theorem primePi_eq_theta_div_log_add_integral {x : ℝ} (hx : 2 ≤ x) :
     primePi x = Chebyshev.theta x / Real.log x +
       ∫ t in (2 : ℝ)..x, Chebyshev.theta t / (t * Real.log t ^ 2) := by
   simpa [primePi] using Chebyshev.primeCounting_eq_theta_div_log_add_integral hx
 
+/-- Expresses `Chebyshev.theta x` in terms of `primePi` for `2 ≤ x` via Abel summation. -/
 theorem theta_eq_primePi_mul_log_sub_integral {x : ℝ} (hx : 2 ≤ x) :
     Chebyshev.theta x = primePi x * Real.log x - ∫ t in (2 : ℝ)..x, primePi t / t := by
   simpa [primePi] using Chebyshev.theta_eq_primeCounting_mul_log_sub_integral hx
@@ -142,6 +173,8 @@ private theorem intervalIntegrable_theta_div_mul_log_sq {x : ℝ} (hx : 2 ≤ x)
   rw [intervalIntegrable_iff_integrableOn_Icc_of_le hx]
   exact Chebyshev.integrableOn_theta_div_id_mul_log_sq x
 
+/-- Exact Abel-summation error-transfer identity comparing `primePi x - ∫_2^x (log t)⁻¹ dt` to
+`θ(x) - x` for `2 ≤ x`. -/
 theorem primePi_sub_li_eq_theta_sub_id_abel {x : ℝ} (hx : 2 ≤ x) :
     primePi x - ∫ t in (2 : ℝ)..x, (Real.log t)⁻¹ =
       (Chebyshev.theta x - x) / Real.log x + 2 / Real.log 2 +
@@ -166,10 +199,13 @@ theorem primePi_sub_li_eq_theta_sub_id_abel {x : ℝ} (hx : 2 ≤ x) :
   linarith [show Chebyshev.theta x / Real.log x - x / Real.log x =
     (Chebyshev.theta x - x) / Real.log x by ring]
 
+/-- Explicit `O(√x log x)` bound for `|ψ(x) - θ(x)|` valid for `1 ≤ x`. -/
 theorem abs_psi_sub_theta_le_sqrt_mul_log {x : ℝ} (hx : 1 ≤ x) :
     |Chebyshev.psi x - Chebyshev.theta x| ≤ 2 * Real.sqrt x * Real.log x :=
   Chebyshev.abs_psi_sub_theta_le_sqrt_mul_log hx
 
+/-- Explicit `O(√x)` bound for `|ψ(x) - θ(x)|` valid for all `x : ℝ`, with constant
+`3 * (log 4 + 4)`. -/
 theorem abs_psi_sub_theta_le_mul_sqrt (x : ℝ) :
     |Chebyshev.psi x - Chebyshev.theta x| ≤ (Real.log 4 + 4) * 3 * Real.sqrt x := by
   rw [abs_of_nonneg (sub_nonneg.mpr (Chebyshev.theta_le_psi x))]
@@ -194,10 +230,12 @@ theorem abs_psi_sub_theta_le_mul_sqrt (x : ℝ) :
       simpa using hpow 5 (by omega)
     linarith
 
+/-- Asymptotic `O(√x)` bound `ψ(x) - θ(x) = O(√x)` as `x → ∞`. -/
 theorem psi_sub_theta_isBigO_sqrt :
     (fun x : ℝ => Chebyshev.psi x - Chebyshev.theta x) =O[atTop] Real.sqrt :=
   Chebyshev.isBigO_psi_sub_theta_sqrt
 
+/-- Asymptotic `O(x / (log x)²)` bound `π(x) - θ(x) / log x = O(x / (log x)²)` as `x → ∞`. -/
 theorem primePi_sub_theta_div_log_isBigO :
     (fun x : ℝ => primePi x - Chebyshev.theta x / Real.log x) =O[atTop]
       (fun x : ℝ => x / Real.log x ^ 2) := by
@@ -214,6 +252,7 @@ private theorem integral_one_div_log_sq_le_of_le {a b : ℝ} (hab : a ≤ b) (ha
   refine hmono.trans_eq ?_
   simp [div_eq_mul_inv]
 
+/-- Explicit bound on `|π(x) - θ(x) / log x|` for `4 ≤ x`. -/
 theorem abs_primePi_sub_theta_div_log_le {x : ℝ} (hx : 4 ≤ x) :
     |primePi x - Chebyshev.theta x / Real.log x| ≤
       Real.log 4 * (4 * x / Real.log x ^ 2 + Real.sqrt x / Real.log 2 ^ 2) := by
@@ -264,6 +303,7 @@ theorem abs_primePi_sub_theta_div_log_le {x : ℝ} (hx : 4 ≤ x) :
       rw [hsplit]
       exact mul_le_mul_of_nonneg_left (by linarith) hlog4_nn
 
+/-- Equivalence of PNT limit statements for `θ(x)/x` and `ψ(x)/x`. -/
 theorem tendsto_theta_div_iff_tendsto_psi_div (c : ℝ) :
     Tendsto (fun x : ℝ => Chebyshev.theta x / x) atTop (𝓝 c) ↔
       Tendsto (fun x : ℝ => Chebyshev.psi x / x) atTop (𝓝 c) := by
@@ -279,6 +319,7 @@ theorem tendsto_theta_div_iff_tendsto_psi_div (c : ℝ) :
       filter_upwards [eventually_gt_atTop 0] with x hx
       simp [field])
 
+/-- Equivalence of PNT limit statements for `π(x) * log x / x` and `θ(x) / x`. -/
 theorem tendsto_primePi_mul_log_div_iff_tendsto_theta_div (c : ℝ) :
     Tendsto (fun x : ℝ => primePi x * Real.log x / x) atTop (𝓝 c) ↔
       Tendsto (fun x : ℝ => Chebyshev.theta x / x) atTop (𝓝 c) := by
@@ -295,13 +336,18 @@ theorem tendsto_primePi_mul_log_div_iff_tendsto_theta_div (c : ℝ) :
       filter_upwards [eventually_gt_atTop 0] with x hx
       simp [field])
 
+/-! ### Explicit Chebyshev Bounds -/
+
+/-- Chebyshev's upper bound `θ(x) ≤ (log 4) * x` for `0 ≤ x`. -/
 theorem theta_le_log4_mul_x {x : ℝ} (hx : 0 ≤ x) : Chebyshev.theta x ≤ Real.log 4 * x :=
   Chebyshev.theta_le_log4_mul_x hx
 
+/-- Chebyshev's upper bound `ψ(x) ≤ (log 4 + 4) * x` for `0 ≤ x`. -/
 theorem psi_le_const_mul_self {x : ℝ} (hx : 0 ≤ x) :
     Chebyshev.psi x ≤ (Real.log 4 + 4) * x :=
   Chebyshev.psi_le_const_mul_self hx
 
+/-- Explicit Chebyshev lower bound `(log 2 / 3) * x ≤ ψ(x)` valid for all `x ≥ 2`. -/
 theorem psi_ge_explicit {x : ℝ} (hx : 2 ≤ x) : (Real.log 2 / 3) * x ≤ Chebyshev.psi x := by
   have hfl2 : 2 ≤ ⌊x⌋₊ := (Nat.le_floor_iff (by linarith)).mpr hx
   have hx_lt : x < (⌊x⌋₊ : ℝ) + 1 := Nat.lt_floor_add_one x
@@ -330,6 +376,7 @@ theorem psi_ge_explicit {x : ℝ} (hx : 2 ≤ x) : (Real.log 2 / 3) * x ≤ Cheb
       _ = (((⌊x⌋₊ + 1 : ℕ) : ℝ)) * Real.log 2 / 3 := by push_cast; ring
       _ ≤ Chebyshev.psi (⌊x⌋₊ : ℝ) := hn_bound
 
+/-- Explicit Chebyshev lower bound `(log 2 / 4) * x ≤ θ(x)` valid for `x ≥ 3600`. -/
 theorem theta_ge_explicit {x : ℝ} (hx : 3600 ≤ x) : (Real.log 2 / 4) * x ≤ Chebyshev.theta x := by
   have hx7 : 7 ≤ ⌊x⌋₊ := (Nat.le_floor_iff (by linarith)).mpr (by norm_num; linarith)
   have hpsi : (⌊x⌋₊ : ℝ) * Real.log 2 ≤ Chebyshev.psi x := by
@@ -378,6 +425,7 @@ theorem theta_ge_explicit {x : ℝ} (hx : 3600 ≤ x) : (Real.log 2 / 4) * x ≤
     linarith
   linarith
 
+/-- Explicit Chebyshev upper bound `π(x) ≤ (2 * log 4 + 2) * (x / log x)` for `x > 1`. -/
 theorem primePi_le_explicit {x : ℝ} (hx : 1 < x) :
     primePi x ≤ (2 * Real.log 4 + 2) * (x / Real.log x) := by
   have hx0 : 0 < x := zero_lt_one.trans hx
@@ -406,6 +454,7 @@ theorem primePi_le_explicit {x : ℝ} (hx : 1 < x) :
   rw [hdiv] at hpi
   linarith [show 2 * x / Real.log x = 2 * (x / Real.log x) by ring]
 
+/-- Explicit Chebyshev lower bound `(log 2 / 4) * (x / log x) ≤ π(x)` for all `x ≥ 2`. -/
 theorem primePi_ge_explicit {x : ℝ} (hx : 2 ≤ x) :
     (Real.log 2 / 4) * (x / Real.log x) ≤ primePi x := by
   have hx1 : 1 < x := lt_of_lt_of_le one_lt_two hx
@@ -449,6 +498,9 @@ theorem primePi_ge_explicit {x : ℝ} (hx : 2 ≤ x) :
       exact h2.trans (primePi_mono hx)
     exact h1.trans hpi1
 
+/-! ### Mertens' First Theorem -/
+
+/-- Exact identity `∑_{1 ≤ n ≤ N} Λ(n) * ⌊N / n⌋ = log(N!)` relating `Λ` and factorials. -/
 theorem sum_vonMangoldt_mul_floor_div (N : ℕ) :
     ∑ n ∈ Finset.Icc 1 N, Λ n * ((N / n : ℕ) : ℝ) = Real.log (N ! : ℝ) := by
   rw [← sum_log_eq_log_factorial N]
@@ -497,6 +549,7 @@ theorem sum_vonMangoldt_mul_floor_div (N : ℕ) :
     simp
   rw [hcard]
 
+/-- Explicit `O(1)` bound for `∑_{1 ≤ n ≤ x} Λ(n) / n - log x` valid for `1 ≤ x`. -/
 theorem abs_sum_vonMangoldt_div_sub_log_le {x : ℝ} (hx : 1 ≤ x) :
     |∑ n ∈ Finset.Icc 1 ⌊x⌋₊, Λ n / n - Real.log x| ≤ Real.log 4 + 8 := by
   set N : ℕ := ⌊x⌋₊
@@ -590,6 +643,7 @@ theorem abs_sum_vonMangoldt_div_sub_log_le {x : ℝ} (hx : 1 ≤ x) :
     _ ≤ (Real.log 4 + 7) + 1 := add_le_add hN_bound hlog_diff
     _ = Real.log 4 + 8 := by ring
 
+/-- Big-O form of Mertens' first theorem for `Λ`: `∑_{n ≤ x} Λ(n) / n - log x = O(1)`. -/
 theorem sum_vonMangoldt_div_sub_log_isBigO_one :
     (fun x : ℝ => ∑ n ∈ Finset.Icc 1 ⌊x⌋₊, Λ n / n - Real.log x) =O[atTop]
       (fun _ : ℝ => (1 : ℝ)) := by
@@ -598,6 +652,7 @@ theorem sum_vonMangoldt_div_sub_log_isBigO_one :
   rw [Real.norm_eq_abs, norm_one, mul_one]
   exact abs_sum_vonMangoldt_div_sub_log_le hx
 
+/-- Uniform bound on the higher prime-power contribution `∑_{n ≤ x, ¬n.Prime} Λ(n) / n`. -/
 theorem sum_not_prime_vonMangoldt_div_le (x : ℝ) :
     ∑ n ∈ Finset.Icc 1 ⌊x⌋₊ with ¬n.Prime, Λ n / n ≤ 2 * ((Real.log 4 + 4) * 3) := by
   let C₀ : ℝ := (Real.log 4 + 4) * 3
@@ -703,13 +758,17 @@ theorem sum_not_prime_vonMangoldt_div_le (x : ℝ) :
     have hC₀_nn : 0 ≤ C₀ := by positivity
     linarith [hterm1, hmono_int, heval_int, mul_nonneg hC₀_nn hx_neg_half_nn]
 
+/-- Uniform error bound constant in Mertens' first theorem. -/
 def mertensOneBound : ℝ := (Real.log 4 + 8) + 2 * ((Real.log 4 + 4) * 3)
 
+/-- `mertensOneBound` is strictly positive. -/
 theorem mertensOneBound_pos : 0 < mertensOneBound := by
   have h4 : 0 < Real.log 4 := Real.log_pos (by norm_num)
   unfold mertensOneBound
   linarith
 
+/-- Explicit `O(1)` bound for Mertens' first theorem:
+`|∑_{p ≤ x} log p / p - log x| ≤ mertensOneBound` for all `1 ≤ x`. -/
 theorem abs_mertens_one_sub_log_le {x : ℝ} (hx : 1 ≤ x) :
     |∑ p ∈ Nat.primesLE ⌊x⌋₊, Real.log p / p - Real.log x| ≤ mertensOneBound := by
   have hsplit : ∑ n ∈ Finset.Icc 1 ⌊x⌋₊, Λ n / n -
@@ -738,6 +797,7 @@ theorem abs_mertens_one_sub_log_le {x : ℝ} (hx : 1 ≤ x) :
     _ ≤ 2 * ((Real.log 4 + 4) * 3) + (Real.log 4 + 8) := add_le_add h2_abs h1
     _ = mertensOneBound := by rw [mertensOneBound]; ring
 
+/-- **Mertens' first theorem** (Big-O form): `∑_{p ≤ x} log p / p - log x = O(1)` as `x → ∞`. -/
 theorem mertens_first_theorem :
     (fun x : ℝ => ∑ p ∈ Nat.primesLE ⌊x⌋₊, Real.log p / p - Real.log x) =O[atTop]
       (fun _ : ℝ => (1 : ℝ)) := by
@@ -746,6 +806,8 @@ theorem mertens_first_theorem :
   rw [Real.norm_eq_abs, norm_one, mul_one]
   exact abs_mertens_one_sub_log_le hx
 
+/-- **Mertens' first theorem** (asymptotic ratio form):
+`(∑_{p ≤ x} log p / p) / log x → 1` as `x → ∞`. -/
 theorem mertens_first_theorem_tendsto :
     Tendsto (fun x : ℝ => (∑ p ∈ Nat.primesLE ⌊x⌋₊, Real.log p / p) / Real.log x)
       atTop (𝓝 1) := by
@@ -771,9 +833,12 @@ theorem mertens_first_theorem_tendsto :
   field_simp [hlog]
   ring
 
+/-! ### Mertens' Second Theorem and the Meissel–Mertens Constant -/
+
 private def mertensOneSum (t : ℝ) : ℝ :=
   ∑ p ∈ Nat.primesLE ⌊t⌋₊, Real.log p / p
 
+/-- The `O(1)` remainder `∑_{p ≤ t} log p / p - log t` in Mertens' first theorem. -/
 def mertensOneRem (t : ℝ) : ℝ :=
   (∑ p ∈ Nat.primesLE ⌊t⌋₊, Real.log p / p) - Real.log t
 
@@ -785,6 +850,7 @@ private lemma mertensOneSum_mono : Monotone mertensOneSum := by
 private lemma measurable_mertensOneRem : Measurable mertensOneRem :=
   mertensOneSum_mono.measurable.sub Real.measurable_log
 
+/-- Pointwise bound on `mertensOneRem t` for `1 ≤ t`. -/
 theorem abs_mertensOneRem_le {t : ℝ} (ht : 1 ≤ t) : |mertensOneRem t| ≤ mertensOneBound :=
   abs_mertens_one_sub_log_le ht
 
@@ -809,6 +875,7 @@ private lemma integrableOn_inv_mul_log_sq_Ioi {x : ℝ} (hx : 2 ≤ x) :
   refine ⟨integrableOn_Ioi_deriv_of_nonneg' hderiv hpos hlim, ?_⟩
   simpa using integral_Ioi_of_hasDerivAt_of_nonneg' hderiv hpos hlim
 
+/-- Integrability of `t ↦ mertensOneRem t / (t * (log t)²)` on `(2, ∞)`. -/
 theorem integrableOn_mertensOneRem_div :
     IntegrableOn (fun t : ℝ => mertensOneRem t / (t * Real.log t ^ 2)) (Set.Ioi (2 : ℝ)) := by
   have hbase := (integrableOn_inv_mul_log_sq_Ioi (le_rfl : (2 : ℝ) ≤ 2)).1.const_mul mertensOneBound
@@ -824,9 +891,13 @@ theorem integrableOn_mertensOneRem_div :
     exact mul_le_mul_of_nonneg_right (abs_mertensOneRem_le (by linarith))
       (inv_nonneg.mpr hden_pos.le)
 
+/-- The **Meissel–Mertens constant**
+`M = 1 - log (log 2) + ∫_{2}^∞ (∑_{p ≤ t} log p / p - log t) / (t * (log t)²) dt`. -/
 def meisselMertensConstant : ℝ :=
   1 - Real.log (Real.log 2) + ∫ t in Set.Ioi (2 : ℝ), mertensOneRem t / (t * Real.log t ^ 2)
 
+/-- Exact Abel-summation identity for `∑_{p ≤ x} 1 / p` (`2 ≤ x`):
+`∑_{p ≤ x} 1 / p = log (log x) + M + R₁(x) / log x - ∫_{x}^∞ R₁(t) / (t * (log t)²) dt`. -/
 theorem sum_inv_primes_eq_abel {x : ℝ} (hx : 2 ≤ x) :
     ∑ p ∈ Nat.primesLE ⌊x⌋₊, (p : ℝ)⁻¹ =
       Real.log (Real.log x) + meisselMertensConstant + mertensOneRem x / Real.log x -
@@ -947,6 +1018,8 @@ theorem sum_inv_primes_eq_abel {x : ℝ} (hx : 2 ≤ x) :
   rw [hAbel', hx_split, hsum_split, hint_log, meisselMertensConstant, hIoi_split]
   ring
 
+/-- Explicit `O(1 / log x)` error bound for Mertens' second theorem (`2 ≤ x`):
+`|∑_{p ≤ x} 1 / p - (log (log x) + M)| ≤ (2 * mertensOneBound) / log x`. -/
 theorem abs_mertens_two_sub_le {x : ℝ} (hx : 2 ≤ x) :
     |∑ p ∈ Nat.primesLE ⌊x⌋₊, (p : ℝ)⁻¹ - (Real.log (Real.log x) + meisselMertensConstant)| ≤
       (2 * mertensOneBound) / Real.log x := by
@@ -990,6 +1063,8 @@ theorem abs_mertens_two_sub_le {x : ℝ} (hx : 2 ≤ x) :
     _ ≤ mertensOneBound / Real.log x + mertensOneBound / Real.log x := add_le_add h1 h2
     _ = (2 * mertensOneBound) / Real.log x := by ring
 
+/-- **Mertens' second theorem** (Big-O form):
+`∑_{p ≤ x} 1 / p - (log (log x) + M) = O(1 / log x)` as `x → ∞`. -/
 theorem mertens_second_theorem :
     (fun x : ℝ => ∑ p ∈ Nat.primesLE ⌊x⌋₊, (p : ℝ)⁻¹ -
         (Real.log (Real.log x) + meisselMertensConstant)) =O[atTop]
@@ -1000,6 +1075,8 @@ theorem mertens_second_theorem :
   rw [Real.norm_eq_abs, Real.norm_of_nonneg (inv_nonneg.mpr hlogx.le), ← div_eq_mul_inv]
   exact abs_mertens_two_sub_le hx
 
+/-- **Mertens' second theorem** (asymptotic equivalence form):
+`∑_{p ≤ x} 1 / p ~ log (log x)` as `x → ∞`. -/
 theorem mertens_second_theorem_isEquivalent :
     (fun x : ℝ => ∑ p ∈ Nat.primesLE ⌊x⌋₊, (p : ℝ)⁻¹) ~[atTop]
       (fun x : ℝ => Real.log (Real.log x)) := by
@@ -1035,6 +1112,8 @@ theorem mertens_second_theorem_isEquivalent :
       rw [← Real.log_exp 1]
       exact Real.log_lt_log (Real.exp_pos 1) (lt_of_lt_of_le Real.exp_one_lt_d9 (by linarith))
     exact (Real.log_pos hlog).ne'
+
+/-! ### Mertens' Constant Identity and Mertens' Third Theorem -/
 
 private lemma neg_log_one_sub_sub_nonneg {u : ℝ} (hu : u < 1) : 0 ≤ -Real.log (1 - u) - u := by
   have h := Real.log_le_sub_one_of_pos (sub_pos.mpr hu)
@@ -1108,6 +1187,7 @@ private lemma summable_neg_log_one_sub_rpow_sub {s : ℝ} (hs : 1 ≤ s) :
   exact hp2.of_nonneg_of_le (fun p => (neg_log_one_sub_rpow_bounds hs p).1)
     (fun p => (neg_log_one_sub_rpow_bounds hs p).2)
 
+/-- Summability of `log (1 - 1/p) + 1/p` over all primes `p`. -/
 theorem summable_prime_log_one_sub_add_inv :
     Summable fun p : Nat.Primes => Real.log (1 - (p : ℝ)⁻¹) + (p : ℝ)⁻¹ := by
   rw [← summable_neg_iff]
@@ -1324,6 +1404,8 @@ private lemma integrableOn_log_log_Ioc_one_two :
   rw [mul_assoc, ← Real.rpow_add ht0]
   norm_num
 
+/-- **Mertens' constant identity**:
+`meisselMertensConstant - ∑' p : Nat.Primes, (log (1 - 1 / p) + 1 / p) = γ`. -/
 theorem meisselMertensConstant_sub_tsum_eq_eulerMascheroni :
     meisselMertensConstant -
       ∑' p : Nat.Primes, (Real.log (1 - (p : ℝ)⁻¹) + (p : ℝ)⁻¹) =
@@ -1727,6 +1809,7 @@ private lemma tail_prime_log_one_sub_add_inv_le {x : ℝ} (hx : 2 ≤ x) :
           hg_sum
     _ = (N : ℝ)⁻¹ := hg_tel.tsum_eq
 
+/-- Explicit `O(1 / log x)` error bound for the logarithm of Mertens' third product (`2 ≤ x`). -/
 theorem abs_log_mertens_three_sub_le {x : ℝ} (hx : 2 ≤ x) :
     |Real.log (∏ p ∈ Nat.primesLE ⌊x⌋₊, (1 - (p : ℝ)⁻¹)) -
         (-Real.log (Real.log x) - Real.eulerMascheroniConstant)| ≤
@@ -1835,10 +1918,13 @@ private lemma abs_exp_sub_one_le_of_abs_le {u B : ℝ} (hu : |u| ≤ B) :
     calc -(Real.exp u - 1) ≤ -u := h3
       _ ≤ Real.exp B * (-u) := le_mul_of_one_le_left (by linarith) hexpB
 
+/-- Constant appearing in the explicit `O(1 / (log x)²)` error bound for Mertens' third theorem. -/
 def mertensThreeBound : ℝ :=
   Real.exp (-Real.eulerMascheroniConstant) *
     Real.exp ((2 * mertensOneBound + 1) / Real.log 2) * (2 * mertensOneBound + 1)
 
+/-- Explicit `O(1 / (log x)²)` error bound for **Mertens' third theorem** (`2 ≤ x`):
+`|∏_{p ≤ x} (1 - 1 / p) - exp(-γ) / log x| ≤ mertensThreeBound / (log x)²`. -/
 theorem abs_mertens_three_sub_le {x : ℝ} (hx : 2 ≤ x) :
     |∏ p ∈ Nat.primesLE ⌊x⌋₊, (1 - (p : ℝ)⁻¹) -
         Real.exp (-Real.eulerMascheroniConstant) / Real.log x| ≤
@@ -1892,6 +1978,8 @@ theorem abs_mertens_three_sub_le {x : ℝ} (hx : 2 ≤ x) :
         rw [mertensThreeBound]
         ring
 
+/-- **Mertens' third theorem** (Big-O remainder form):
+`∏_{p ≤ x} (1 - 1 / p) - exp(-γ) / log x = O((log x)⁻²)` as `x → ∞`. -/
 theorem mertens_third_theorem_isBigO :
     (fun x : ℝ => ∏ p ∈ Nat.primesLE ⌊x⌋₊, (1 - (p : ℝ)⁻¹) -
         Real.exp (-Real.eulerMascheroniConstant) / Real.log x) =O[atTop]
@@ -1901,6 +1989,8 @@ theorem mertens_third_theorem_isBigO :
   rw [Real.norm_eq_abs, Real.norm_of_nonneg (inv_nonneg.mpr (sq_nonneg _)), ← div_eq_mul_inv]
   exact abs_mertens_three_sub_le hx
 
+/-- **Mertens' third theorem** (asymptotic equivalence form):
+`∏_{p ≤ x} (1 - 1 / p) ~ exp(-γ) / log x` as `x → ∞`. -/
 theorem mertens_third_theorem :
     (fun x : ℝ => ∏ p ∈ Nat.primesLE ⌊x⌋₊, (1 - (p : ℝ)⁻¹)) ~[atTop]
       (fun x : ℝ => Real.exp (-Real.eulerMascheroniConstant) / Real.log x) := by
@@ -1922,6 +2012,8 @@ theorem mertens_third_theorem :
       exact absurd hzero (div_ne_zero (Real.exp_pos _).ne' hlog)
   exact Asymptotics.IsLittleO.isEquivalent h_err
 
+/-- **Mertens' third theorem** (limit form):
+`log x * ∏_{p ≤ x} (1 - 1 / p) → exp(-γ)` as `x → ∞`. -/
 theorem mertens_third_theorem_tendsto :
     Tendsto (fun x : ℝ => Real.log x * ∏ p ∈ Nat.primesLE ⌊x⌋₊, (1 - (p : ℝ)⁻¹))
       atTop (𝓝 (Real.exp (-Real.eulerMascheroniConstant))) := by
@@ -1937,7 +2029,3 @@ theorem mertens_third_theorem_tendsto :
   field_simp [hlog, (Real.exp_pos (-Real.eulerMascheroniConstant)).ne']
 
 end AnalyticNumberTheory.PrimeDistribution
-
-end
-
-end

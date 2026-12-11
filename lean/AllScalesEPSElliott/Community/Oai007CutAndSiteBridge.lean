@@ -1,5 +1,5 @@
 import AllScalesEPSElliott.Community.HarvestGlue
-import AllScalesEPSElliott.Community.GoldbachProofs.EpsOai007TruncatedSiteWeight
+import Conjectures.Erdos.EpsOai007TruncatedSiteWeight
 import AllScalesEPSElliott.Community.GoldbachProofs.EpsOai007DeletedEnvelope
 
 set_option autoImplicit false
@@ -10,11 +10,7 @@ set_option Elab.async false
 Unconditional pure-Mathlib discharge of the deleted-edge envelope bound (G2) and truncated
 site-weight mean bound (G3) inside `OpenAI007WordwiseTraceAndCutInput`, built directly on the
 Apache-2.0 community proofs `Conjectures.Erdos.EpsOai007DeletedEnvelope` and
-`Conjectures.Erdos.EpsOai007TruncatedSiteWeight` from `CGandGameEngineLearner/goldbach-proofs`
-(commit `22b6047970b32bf741b4381b3250bb02f847ca40`).
-
-With G2 and G3 discharged unconditionally in Lean 4, `OpenAI007WordwiseTraceAndCutInput` now
-reduces in one line (`oai007Input_of_wordwiseTrace`) solely to the wordwise trace moment (G1).
+`Conjectures.Erdos.EpsOai007TruncatedSiteWeight` from `CGandGameEngineLearner/goldbach-proofs`.
 -/
 
 namespace AllScalesEPSElliott.Community

@@ -5,17 +5,20 @@ import Mathlib.NumberTheory.Harmonic.Bounds
 import Mathlib.NumberTheory.Harmonic.EulerMascheroni
 import Mathlib.NumberTheory.LSeries.RiemannZeta
 
-set_option Elab.async false
-
 /-!
-Vendored from `CGandGameEngineLearner/goldbach-proofs` (Apache-2.0 License)
-Upstream path: `lean/Conjectures/Goldbach/MertensGuinandWeilAndLittlewoodS/AnalyticToolsSummationAbel.lean`
-Upstream commit: `b8f12b89085a8e17c41dca5b8c5e281e3284838a`
+# Abel Summation and Elementary Asymptotics
+
+This file develops discrete and continuous Abel summation (summation by parts) over `Finset.Ioc`
+and `Finset.Icc`, together with standard asymptotic formulas in analytic number theory:
+
+- Discrete summation by parts (`abel_discrete_by_parts`, `abel_discrete_Ioc`,
+  `abel_discrete_Ioc_from`, `abel_discrete_Icc_one`, `abel_discrete_Icc`).
+- Continuous Abel summation wrappers over `Finset.Ioc` and `Finset.Icc 1 ⌊x⌋₊` without requiring
+  `c 0 = 0`, using `ContinuousOn (deriv f)` or explicit `HasDerivAt` hypotheses.
+- Harmonic sum bounds and exact asymptotic `∑_{1 ≤ n ≤ x} 1/n = log x + γ + O(1/x)`.
+- Log-harmonic sum asymptotic `∑_{1 ≤ n ≤ x} (log n)/n = (log x)² / 2 + γ₁ + O((log x)/x)`.
+- Power sum asymptotics `∑_{1 ≤ n ≤ x} n^(-α)` for all real `α ≠ 1`.
 -/
--- Ported from AnalyticNumberTheory.AnalyticTools.Summation.Abel in the trusted Migrated/lixiang90 snapshot (author lixiang90); comments stripped, imports renamed.
-
-section
-
 
 noncomputable section
 
@@ -26,6 +29,8 @@ namespace AnalyticNumberTheory.AnalyticTools.Summation
 
 section DiscreteAbel
 
+/-- General discrete summation by parts on `Finset.Ioc a b` for any partial-sum sequence `S`
+satisfying `S (k + 1) - S k = c (k + 1)`. -/
 theorem abel_discrete_by_parts {R M : Type*} [Ring R] [AddCommGroup M] [Module R M]
     (c S : ℕ → M) (f : ℕ → R) (hS : ∀ k, S (k + 1) - S k = c (k + 1))
     {a b : ℕ} (hab : a ≤ b) :
@@ -38,6 +43,7 @@ theorem abel_discrete_by_parts {R M : Type*} [Ring R] [AddCommGroup M] [Module R
       Finset.sum_Ico_succ_top hab, ← hS b, smul_sub, sub_smul]
     abel
 
+/-- Discrete summation by parts on `Finset.Ioc a b` using cumulative partial sums from `1`. -/
 theorem abel_discrete_Ioc {R : Type*} [CommRing R] (bseq f : ℕ → R) {a b : ℕ} (hab : a ≤ b) :
     ∑ k ∈ Finset.Ioc a b, bseq k * f k =
       (∑ i ∈ Finset.Icc 1 b, bseq i) * f b - (∑ i ∈ Finset.Icc 1 a, bseq i) * f a -
@@ -52,6 +58,7 @@ theorem abel_discrete_Ioc {R : Type*} [CommRing R] (bseq f : ℕ → R) {a b : �
   simp only [smul_eq_mul] at h
   simpa only [mul_comm (f _), mul_comm (f _ - f _)] using h
 
+/-- Discrete summation by parts on `Finset.Ioc a b` using partial sums anchored at `a`. -/
 theorem abel_discrete_Ioc_from {R : Type*} [CommRing R] (bseq f : ℕ → R) {a b : ℕ} (hab : a ≤ b) :
     ∑ k ∈ Finset.Ioc a b, bseq k * f k =
       (∑ i ∈ Finset.Ioc a b, bseq i) * f b -
@@ -63,6 +70,7 @@ theorem abel_discrete_Ioc_from {R : Type*} [CommRing R] (bseq f : ℕ → R) {a 
       Finset.sum_Ico_succ_top hab, Finset.sum_Ioc_succ_top hab]
     ring
 
+/-- Discrete summation by parts on `Finset.Icc 1 N`. -/
 theorem abel_discrete_Icc_one {R : Type*} [CommRing R] (bseq f : ℕ → R) (N : ℕ) :
     ∑ k ∈ Finset.Icc 1 N, bseq k * f k =
       (∑ i ∈ Finset.Icc 1 N, bseq i) * f N -
@@ -77,6 +85,7 @@ theorem abel_discrete_Icc_one {R : Type*} [CommRing R] (bseq f : ℕ → R) (N :
     rw [hIoc N, hIco, Finset.sum_insert (by simp)] at h
     simpa only [Finset.Ioc_self, Finset.sum_empty, zero_mul, zero_add, hIoc] using h
 
+/-- Discrete summation by parts on `Finset.Icc a b` for `a ≤ b`. -/
 theorem abel_discrete_Icc {R : Type*} [CommRing R] (bseq f : ℕ → R) {a b : ℕ} (hab : a ≤ b) :
     ∑ k ∈ Finset.Icc a b, bseq k * f k =
       (∑ i ∈ Finset.Icc a b, bseq i) * f b -
@@ -107,6 +116,8 @@ private lemma sum_Icc_zero_ite_eq {c : ℕ → 𝕜} (n : ℕ) :
   · exact absurd h hk0
   · rfl
 
+/-- Continuous Abel summation on `Finset.Ioc ⌊a⌋₊ ⌊b⌋₊` for `0 ≤ a ≤ b` with partial sums
+starting at `0`. -/
 theorem abel_summation_Ioc (c : ℕ → 𝕜) {f : ℝ → 𝕜} {a b : ℝ}
     (ha : 0 ≤ a) (hab : a ≤ b)
     (hf_diff : ∀ t ∈ Set.Icc a b, DifferentiableAt ℝ f t)
@@ -124,6 +135,8 @@ theorem abel_summation_Ioc (c : ℕ → 𝕜) {f : ℝ → 𝕜} {a b : ℝ}
   refine intervalIntegral.integral_congr fun t _ => ?_
   rw [mul_comm]
 
+/-- Continuous Abel summation on `Finset.Ioc ⌊a⌋₊ ⌊b⌋₊` for `0 ≤ a ≤ b` using partial sums
+anchored at `1` (`∑ k ∈ Icc 1 ⌊t⌋₊, c k`), without needing `c 0 = 0`. -/
 theorem abel_summation_Ioc_one (c : ℕ → 𝕜) {f : ℝ → 𝕜} {a b : ℝ}
     (ha : 0 ≤ a) (hab : a ≤ b)
     (hf_diff : ∀ t ∈ Set.Icc a b, DifferentiableAt ℝ f t)
@@ -144,6 +157,7 @@ theorem abel_summation_Ioc_one (c : ℕ → 𝕜) {f : ℝ → 𝕜} {a b : ℝ}
   simp_rw [c₀, sum_Icc_zero_ite_eq] at h
   exact h
 
+/-- Continuous Abel summation on `Finset.Icc 1 ⌊x⌋₊` for `1 ≤ x`. -/
 theorem abel_summation_Icc_one (c : ℕ → 𝕜) {f : ℝ → 𝕜} {x : ℝ}
     (hx : 1 ≤ x)
     (hf_diff : ∀ t ∈ Set.Icc (1 : ℝ) x, DifferentiableAt ℝ f t)
@@ -161,6 +175,8 @@ theorem abel_summation_Icc_one (c : ℕ → 𝕜) {f : ℝ → 𝕜} {x : ℝ}
   rw [hsplit, hIoc]
   ring
 
+/-- Continuous Abel summation on `Finset.Icc 1 ⌊x⌋₊` for `1 ≤ x`, taking an explicit derivative
+function `f'` instead of `deriv f`. -/
 theorem abel_summation_Icc_one_hasDerivAt (c : ℕ → 𝕜) {f f' : ℝ → 𝕜} {x : ℝ}
     (hx : 1 ≤ x)
     (hf_deriv : ∀ t ∈ Set.Icc (1 : ℝ) x, HasDerivAt f (f' t) t)
@@ -179,6 +195,7 @@ theorem abel_summation_Icc_one_hasDerivAt (c : ℕ → 𝕜) {f f' : ℝ → �
   rw [Set.uIcc_of_le hx] at ht
   rw [hEq ht]
 
+/-- Continuous Abel summation on `Finset.Icc 1 N` for a natural number `N ≥ 1`. -/
 theorem abel_summation_Icc_nat (c : ℕ → 𝕜) {f : ℝ → 𝕜} {N : ℕ} (hN : 1 ≤ N)
     (hf_diff : ∀ t ∈ Set.Icc (1 : ℝ) N, DifferentiableAt ℝ f t)
     (hf_cont : ContinuousOn (deriv f) (Set.Icc (1 : ℝ) N)) :
@@ -188,6 +205,7 @@ theorem abel_summation_Icc_nat (c : ℕ → 𝕜) {f : ℝ → 𝕜} {N : ℕ} (
   have hx : (1 : ℝ) ≤ N := Nat.one_le_cast.mpr hN
   simpa only [Nat.floor_natCast] using abel_summation_Icc_one c hx hf_diff hf_cont
 
+/-- Continuous Abel summation on `Finset.Ioc M N` for natural numbers `M ≤ N`. -/
 theorem abel_summation_Ioc_nat (c : ℕ → 𝕜) {f : ℝ → 𝕜} {M N : ℕ} (hMN : M ≤ N)
     (hf_diff : ∀ t ∈ Set.Icc (M : ℝ) N, DifferentiableAt ℝ f t)
     (hf_cont : ContinuousOn (deriv f) (Set.Icc (M : ℝ) N)) :
@@ -264,20 +282,25 @@ end InternalAux
 
 section HarmonicBounds
 
+/-- The partial harmonic sum over `Finset.Icc 1 ⌊x⌋₊` equals `(harmonic ⌊x⌋₊ : ℝ)`. -/
 theorem sum_inv_eq_harmonic (x : ℝ) :
     ∑ n ∈ Finset.Icc 1 ⌊x⌋₊, (n : ℝ)⁻¹ = (harmonic ⌊x⌋₊ : ℝ) := by
   simp only [harmonic_eq_sum_Icc, Rat.cast_sum, Rat.cast_inv, Rat.cast_natCast]
 
+/-- Lower bound for the harmonic sum: `Real.log x ≤ ∑_{1 ≤ n ≤ x} 1/n` for `0 ≤ x`. -/
 theorem log_le_sum_inv {x : ℝ} (hx : 0 ≤ x) :
     Real.log x ≤ ∑ n ∈ Finset.Icc 1 ⌊x⌋₊, (n : ℝ)⁻¹ := by
   rw [sum_inv_eq_harmonic]
   exact log_le_harmonic_floor x hx
 
+/-- Upper bound for the harmonic sum: `∑_{1 ≤ n ≤ x} 1/n ≤ 1 + Real.log x` for `1 ≤ x`. -/
 theorem sum_inv_le_one_add_log {x : ℝ} (hx : 1 ≤ x) :
     ∑ n ∈ Finset.Icc 1 ⌊x⌋₊, (n : ℝ)⁻¹ ≤ 1 + Real.log x := by
   rw [sum_inv_eq_harmonic]
   exact harmonic_floor_le_one_add_log x hx
 
+/-- Exact Abel summation identity for the harmonic sum (`1 ≤ x`):
+`∑_{1 ≤ n ≤ x} 1/n = Real.log x + 1 - Int.fract x / x - ∫ t in 1..x, Int.fract t / t²`. -/
 theorem sum_inv_abel_formula {x : ℝ} (hx : 1 ≤ x) :
     ∑ n ∈ Finset.Icc 1 ⌊x⌋₊, (n : ℝ)⁻¹ =
       Real.log x + 1 - Int.fract x / x - ∫ t in (1 : ℝ)..x, Int.fract t / t ^ 2 := by
@@ -315,6 +338,7 @@ theorem sum_inv_abel_formula {x : ℝ} (hx : 1 ≤ x) :
   rw [hAbel, h1, hint]
   ring
 
+/-- Integrability of `t ↦ Int.fract t / t²` on `(1, ∞)`. -/
 theorem integrableOn_fract_div_sq :
     IntegrableOn (fun t : ℝ => Int.fract t / t ^ 2) (Set.Ioi (1 : ℝ)) := by
   have h := integrableOn_fract_mul_rpow_neg_sub_one (α := 1) (x := 1) zero_lt_one zero_lt_one
@@ -324,6 +348,8 @@ theorem integrableOn_fract_div_sq :
   dsimp only
   rw [hexp, Real.rpow_neg ht0, Real.rpow_two, div_eq_mul_inv]
 
+/-- Representation of the Euler–Mascheroni constant `γ` via the fractional-part integral
+`γ = 1 - ∫ t in Ioi 1, Int.fract t / t²`. -/
 theorem eulerMascheroniConstant_eq_one_sub_integral :
     Real.eulerMascheroniConstant = 1 - ∫ t in Set.Ioi (1 : ℝ), Int.fract t / t ^ 2 := by
   have hlim1 : Tendsto (fun N : ℕ => ∑ n ∈ Finset.Icc 1 N, (n : ℝ)⁻¹ - Real.log N)
@@ -350,6 +376,8 @@ theorem eulerMascheroniConstant_eq_one_sub_integral :
     simpa only [sub_zero] using (tendsto_const_nhds.sub hfract).sub hint
   exact tendsto_nhds_unique hlim1 hlim2
 
+/-- Explicit `1/x` error bound for the harmonic asymptotic (`1 ≤ x`):
+`|∑_{1 ≤ n ≤ x} 1/n - (log x + γ)| ≤ 1 / x`. -/
 theorem abs_sum_inv_sub_log_sub_gamma_le {x : ℝ} (hx : 1 ≤ x) :
     |∑ n ∈ Finset.Icc 1 ⌊x⌋₊, (n : ℝ)⁻¹ - (Real.log x + Real.eulerMascheroniConstant)| ≤ x⁻¹ := by
   have hx0 : 0 < x := lt_of_lt_of_le zero_lt_one hx
@@ -386,6 +414,7 @@ theorem abs_sum_inv_sub_log_sub_gamma_le {x : ℝ} (hx : 1 ≤ x) :
   rw [abs_sub_le_iff]
   constructor <;> linarith
 
+/-- Big-O harmonic asymptotic: `∑_{1 ≤ n ≤ x} 1/n - log x - γ = O(1/x)` as `x → ∞`. -/
 theorem sum_inv_sub_log_sub_gamma_isBigO :
     (fun x : ℝ => ∑ n ∈ Finset.Icc 1 ⌊x⌋₊, (n : ℝ)⁻¹ - Real.log x - Real.eulerMascheroniConstant)
       =O[atTop] (fun x : ℝ => x⁻¹) := by
@@ -395,6 +424,7 @@ theorem sum_inv_sub_log_sub_gamma_isBigO :
   rw [one_mul, Real.norm_eq_abs, Real.norm_of_nonneg (inv_nonneg.mpr hx0.le)]
   simpa only [sub_add_eq_sub_sub] using abs_sum_inv_sub_log_sub_gamma_le hx
 
+/-- Continuous-variable limit `∑_{1 ≤ n ≤ x} 1/n - log x → γ` as `x → ∞`. -/
 theorem tendsto_sum_inv_sub_log :
     Tendsto (fun x : ℝ => ∑ n ∈ Finset.Icc 1 ⌊x⌋₊, (n : ℝ)⁻¹ - Real.log x)
       atTop (𝓝 Real.eulerMascheroniConstant) := by
@@ -409,6 +439,7 @@ end HarmonicBounds
 
 section LogHarmonicSum
 
+/-- Exact Abel summation identity for `∑_{1 ≤ n ≤ x} (log n)/n` (`1 ≤ x`). -/
 theorem sum_log_div_abel_formula {x : ℝ} (hx : 1 ≤ x) :
     ∑ n ∈ Finset.Icc 1 ⌊x⌋₊, Real.log n / n =
       (Real.log x) ^ 2 / 2 - Int.fract x * Real.log x / x +
@@ -480,6 +511,7 @@ theorem sum_log_div_abel_formula {x : ℝ} (hx : 1 ≤ x) :
   rw [hAbel, h1, hint]
   ring
 
+/-- Integrability of `t ↦ Int.fract t * (1 - Real.log t) / t²` on `(1, ∞)`. -/
 theorem integrableOn_fract_mul_one_sub_log_div_sq :
     IntegrableOn (fun t : ℝ => Int.fract t * (1 - Real.log t) / t ^ 2) (Set.Ioi (1 : ℝ)) := by
   have h1 : IntegrableOn (fun t : ℝ => t ^ (-2 : ℝ)) (Set.Ioi (1 : ℝ)) :=
@@ -525,6 +557,7 @@ theorem integrableOn_fract_mul_one_sub_log_div_sq :
           mul_le_mul hfract hnum (abs_nonneg _) zero_le_one
       _ = 1 + 2 * t ^ (1 / 2 : ℝ) := one_mul _
 
+/-- The first Stieltjes constant `γ₁ = lim_{x → ∞} (∑_{1 ≤ n ≤ x} (log n)/n - (log x)² / 2)`. -/
 def stieltjesOne : ℝ :=
   ∫ t in Set.Ioi (1 : ℝ), Int.fract t * (1 - Real.log t) / t ^ 2
 
@@ -594,6 +627,7 @@ private lemma integral_Ioi_log_sub_one_div_sq {x : ℝ} (hx : 1 ≤ x) :
     simpa only [sub_zero] using tendsto_const_nhds.sub h0
   exact tendsto_nhds_unique htend (hlim.congr' (heval.mono fun _ h => h.symm))
 
+/-- Explicit `(log x)/x` error bound for `∑_{1 ≤ n ≤ x} (log n)/n` when `exp 1 ≤ x`. -/
 theorem abs_sum_log_div_sub_sq_sub_stieltjes_le {x : ℝ} (hx : Real.exp 1 ≤ x) :
     |∑ n ∈ Finset.Icc 1 ⌊x⌋₊, Real.log n / n - ((Real.log x) ^ 2 / 2 + stieltjesOne)| ≤
       Real.log x / x := by
@@ -651,6 +685,8 @@ theorem abs_sum_log_div_sub_sq_sub_stieltjes_le {x : ℝ} (hx : Real.exp 1 ≤ x
   rw [abs_sub_le_iff]
   constructor <;> linarith
 
+/-- Big-O asymptotic for `∑_{1 ≤ n ≤ x} (log n)/n`:
+`∑_{1 ≤ n ≤ x} (log n)/n - ((log x)² / 2 + γ₁) = O((log x) / x)`. -/
 theorem sum_log_div_sub_sq_sub_stieltjes_isBigO :
     (fun x : ℝ => ∑ n ∈ Finset.Icc 1 ⌊x⌋₊, Real.log n / n - ((Real.log x) ^ 2 / 2 + stieltjesOne))
       =O[atTop] (fun x : ℝ => Real.log x / x) := by
@@ -661,6 +697,7 @@ theorem sum_log_div_sub_sq_sub_stieltjes_isBigO :
   rw [one_mul, Real.norm_eq_abs, Real.norm_of_nonneg hpos]
   exact abs_sum_log_div_sub_sq_sub_stieltjes_le hx
 
+/-- Convergence `∑_{1 ≤ n ≤ x} (log n)/n - (log x)² / 2 → γ₁` as `x → ∞`. -/
 theorem tendsto_sum_log_div_sub_half_log_sq :
     Tendsto (fun x : ℝ => ∑ n ∈ Finset.Icc 1 ⌊x⌋₊, Real.log n / n - (Real.log x) ^ 2 / 2)
       atTop (𝓝 stieltjesOne) := by
@@ -674,6 +711,7 @@ theorem tendsto_sum_log_div_sub_half_log_sq :
   rw [Real.norm_eq_abs]
   simpa only [sub_add_eq_sub_sub] using abs_sum_log_div_sub_sq_sub_stieltjes_le hx
 
+/-- Bounded remainder form: `∑_{1 ≤ n ≤ x} (log n)/n - (log x)² / 2 = O(1)` as `x → ∞`. -/
 theorem sum_log_div_sub_half_log_sq_isBigO_one :
     (fun x : ℝ => ∑ n ∈ Finset.Icc 1 ⌊x⌋₊, Real.log n / n - (Real.log x) ^ 2 / 2)
       =O[atTop] (fun _ : ℝ => (1 : ℝ)) :=
@@ -683,6 +721,8 @@ end LogHarmonicSum
 
 section PowerSums
 
+/-- Exact Abel summation identity for the power sum `∑_{1 ≤ n ≤ x} n^(-α)` when `α ≠ 1` and
+`1 ≤ x`. -/
 theorem sum_rpow_neg_abel_formula {α x : ℝ} (hα : α ≠ 1) (hx : 1 ≤ x) :
     ∑ n ∈ Finset.Icc 1 ⌊x⌋₊, (n : ℝ) ^ (-α) =
       x ^ (1 - α) / (1 - α) - α / (1 - α) - Int.fract x * x ^ (-α) -
@@ -744,9 +784,12 @@ theorem sum_rpow_neg_abel_formula {α x : ℝ} (hα : α ≠ 1) (hx : 1 ≤ x) :
   field_simp [h1α]
   ring
 
+/-- Constant term in the asymptotic expansion of `∑_{1 ≤ n ≤ x} n^(-α)` for `0 < α`, `α ≠ 1`.
+When `1 < α`, this equals `ζ(α)`. -/
 def powerSumConstant (α : ℝ) : ℝ :=
   -α / (1 - α) - α * ∫ t in Set.Ioi (1 : ℝ), Int.fract t * t ^ (-α - 1)
 
+/-- Explicit `x^(-α)` error bound for `∑_{1 ≤ n ≤ x} n^(-α)` when `0 < α`, `α ≠ 1`, `1 ≤ x`. -/
 theorem abs_sum_rpow_neg_sub_le_of_pos {α x : ℝ} (hα : 0 < α) (hα1 : α ≠ 1) (hx : 1 ≤ x) :
     |∑ n ∈ Finset.Icc 1 ⌊x⌋₊, (n : ℝ) ^ (-α) -
         (x ^ (1 - α) / (1 - α) + powerSumConstant α)| ≤ x ^ (-α) := by
@@ -786,6 +829,8 @@ theorem abs_sum_rpow_neg_sub_le_of_pos {α x : ℝ} (hα : 0 < α) (hα1 : α �
   rw [abs_sub_le_iff]
   constructor <;> linarith
 
+/-- For `1 < α`, `powerSumConstant α` equals both the infinite series `∑' n : ℕ, (n + 1 : ℝ) ^ (-α)`
+and `(riemannZeta α).re`. -/
 theorem powerSumConstant_eq_tsum_and_zeta {α : ℝ} (hα : 1 < α) :
     powerSumConstant α = ∑' n : ℕ, ((n : ℝ) + 1) ^ (-α) ∧
       powerSumConstant α = (riemannZeta α).re := by
@@ -843,6 +888,8 @@ theorem powerSumConstant_eq_tsum_and_zeta {α : ℝ} (hα : 1 < α) :
       ← Complex.ofReal_cpow hpos.le, ← Complex.ofReal_div, one_div, Real.rpow_neg hpos.le]
   rw [hz, hcast, Complex.ofReal_re]
 
+/-- Power sum asymptotic for `1 < α`:
+`∑_{1 ≤ n ≤ x} n^(-α) = ζ(α) + x^(1 - α) / (1 - α) + O(x^(-α))`. -/
 theorem sum_rpow_neg_asymptotic_gt_one {α : ℝ} (hα : 1 < α) :
     (fun x : ℝ => ∑ n ∈ Finset.Icc 1 ⌊x⌋₊, (n : ℝ) ^ (-α) -
         ((riemannZeta α).re + x ^ (1 - α) / (1 - α)))
@@ -854,6 +901,8 @@ theorem sum_rpow_neg_asymptotic_gt_one {α : ℝ} (hα : 1 < α) :
   rw [one_mul, Real.norm_eq_abs, Real.norm_of_nonneg (Real.rpow_nonneg hx0.le _), ← hζ, add_comm]
   exact abs_sum_rpow_neg_sub_le_of_pos (zero_lt_one.trans hα) hα.ne' hx
 
+/-- Power sum asymptotic for `0 < α < 1`:
+`∑_{1 ≤ n ≤ x} n^(-α) = x^(1 - α) / (1 - α) + powerSumConstant α + O(x^(-α))`. -/
 theorem sum_rpow_neg_asymptotic_pos_lt_one {α : ℝ} (hα0 : 0 < α) (hα1 : α < 1) :
     (fun x : ℝ => ∑ n ∈ Finset.Icc 1 ⌊x⌋₊, (n : ℝ) ^ (-α) -
         (x ^ (1 - α) / (1 - α) + powerSumConstant α))
@@ -864,6 +913,8 @@ theorem sum_rpow_neg_asymptotic_pos_lt_one {α : ℝ} (hα0 : 0 < α) (hα1 : α
   rw [one_mul, Real.norm_eq_abs, Real.norm_of_nonneg (Real.rpow_nonneg hx0.le _)]
   exact abs_sum_rpow_neg_sub_le_of_pos hα0 hα1.ne hx
 
+/-- Explicit `x^(-α)` bound for `∑_{1 ≤ n ≤ x} n^(-α)` when `α ≤ 0` and `1 ≤ x`:
+`|∑_{1 ≤ n ≤ x} n^(-α) - x^(1 - α) / (1 - α)| ≤ x^(-α)`. -/
 theorem abs_sum_rpow_neg_sub_le_of_nonpos {α x : ℝ} (hα : α ≤ 0) (hx : 1 ≤ x) :
     |∑ n ∈ Finset.Icc 1 ⌊x⌋₊, (n : ℝ) ^ (-α) - x ^ (1 - α) / (1 - α)| ≤ x ^ (-α) := by
   have hx0 : 0 < x := lt_of_lt_of_le zero_lt_one hx
@@ -922,6 +973,8 @@ theorem abs_sum_rpow_neg_sub_le_of_nonpos {α x : ℝ} (hα : α ≤ 0) (hx : 1 
   rw [abs_sub_le_iff]
   constructor <;> linarith
 
+/-- Power sum asymptotic for `α ≤ 0`:
+`∑_{1 ≤ n ≤ x} n^(-α) = x^(1 - α) / (1 - α) + O(x^(-α))`. -/
 theorem sum_rpow_neg_asymptotic_nonpos {α : ℝ} (hα : α ≤ 0) :
     (fun x : ℝ => ∑ n ∈ Finset.Icc 1 ⌊x⌋₊, (n : ℝ) ^ (-α) - x ^ (1 - α) / (1 - α))
       =O[atTop] (fun x : ℝ => x ^ (-α)) := by
@@ -931,6 +984,9 @@ theorem sum_rpow_neg_asymptotic_nonpos {α : ℝ} (hα : α ≤ 0) :
   rw [one_mul, Real.norm_eq_abs, Real.norm_of_nonneg (Real.rpow_nonneg hx0.le _)]
   exact abs_sum_rpow_neg_sub_le_of_nonpos hα hx
 
+/-- Unified asymptotic for `∑_{1 ≤ n ≤ x} n^(-α)` for every `α ≠ 1`:
+- When `1 < α`, the error from `(riemannZeta α).re + x^(1 - α) / (1 - α)` is `O(x^(-α))`.
+- When `α < 1`, the error from `x^(1 - α) / (1 - α)` is `O(max 1 (x^(-α)))`. -/
 theorem sum_rpow_neg_sub_main_isBigO_lt_one {α : ℝ} (hα : α < 1) :
     (fun x : ℝ => ∑ n ∈ Finset.Icc 1 ⌊x⌋₊, (n : ℝ) ^ (-α) - x ^ (1 - α) / (1 - α))
       =O[atTop] (fun x : ℝ => max 1 (x ^ (-α))) := by
@@ -959,8 +1015,10 @@ theorem sum_rpow_neg_sub_main_isBigO_lt_one {α : ℝ} (hα : α < 1) :
 
 end PowerSums
 
+/-- A nonnegative decreasing real weight costs at most its initial value
+when all partial sums on an integer interval are bounded by `C`. -/
 theorem norm_sum_Ioc_antitone_weight (w : ℕ → ℝ) (z : ℕ → ℂ) (hw : Antitone w)
-    (hw0 : ∀ n, 0 ≤ w n) {m b : ℕ} (hm : m ≤ b) {C : ℝ} (_hC : 0≤C)
+    (hw0 : ∀ n, 0 ≤ w n) {m b : ℕ} (hm : m ≤ b) {C : ℝ} (hC : 0≤C)
     (hS : ∀ k, m ≤ k → k ≤ b → ‖∑ n ∈ Finset.Ioc m k, z n‖ ≤ C) :
     ‖∑ n ∈ Finset.Ioc m b, (w n:ℂ)*z n‖ ≤ w m*C := by
   let S (k : ℕ) := ∑ n ∈ Finset.Ioc m k, z n
@@ -987,7 +1045,3 @@ theorem norm_sum_Ioc_antitone_weight (w : ℕ → ℝ) (z : ℕ → ℂ) (hw : A
   nlinarith only [haux b hm le_rfl,mul_le_mul_of_nonneg_left (hS b hm le_rfl) (hw0 b)]
 
 end AnalyticNumberTheory.AnalyticTools.Summation
-
-end
-
-end

@@ -9,6 +9,20 @@ git = "https://github.com/leanprover-community/mathlib4"
 rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
 
 [[lean_lib]]
+name = "AnalyticNumberTheory"
+srcDir = "lean/Vendor/AnalyticNumberTheory"
+globs = ["AnalyticNumberTheory.+"]
+allowNonModules = true
+leanOptions = { pp.unicode.fun = true, autoImplicit = false, relaxedAutoImplicit = false }
+
+[[lean_lib]]
+name = "Conjectures"
+srcDir = "lean/Vendor/GoldbachProofs"
+globs = ["Conjectures.+"]
+allowNonModules = true
+leanOptions = { linter.unusedVariables = false }
+
+[[lean_lib]]
 name = "AllScalesEPSElliott"
 srcDir = "lean"
 globs = ["AllScalesEPSElliott", "AllScalesEPSElliott.+"]

@@ -1,5 +1,5 @@
 import AllScalesEPSElliott.LiteratureInputs
-import AllScalesEPSElliott.Community.GoldbachProofs.PrimeDistributionChebyshev
+import AnalyticNumberTheory.PrimeDistribution.Chebyshev
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

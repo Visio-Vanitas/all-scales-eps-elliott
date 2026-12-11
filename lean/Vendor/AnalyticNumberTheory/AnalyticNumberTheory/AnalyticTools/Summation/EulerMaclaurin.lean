@@ -8,17 +8,24 @@ import Mathlib.NumberTheory.Harmonic.Bounds
 import Mathlib.NumberTheory.Harmonic.EulerMascheroni
 import Mathlib.NumberTheory.ZetaValues
 
-set_option Elab.async false
-
 /-!
-Vendored from `CGandGameEngineLearner/goldbach-proofs` (Apache-2.0 License)
-Upstream path: `lean/Conjectures/Goldbach/MertensGuinandWeilAndLittlewoodS/AnalyticToolsSummationEulerMaclaurin.lean`
-Upstream commit: `b8f12b89085a8e17c41dca5b8c5e281e3284838a`
+# Euler–Maclaurin Summation Formula
+
+This file develops the Euler–Maclaurin summation formula and its standard applications in analytic
+number theory:
+
+- The sawtooth function `sawtooth x := Int.fract x - 1 / 2` and periodic Bernoulli functions
+  `periodicBernoulli k x` and `bernoulliKernel k x` (normalized by `1 / k!`), including periodicity,
+  global continuity for `k ≥ 2`, piecewise derivatives, and explicit bounds.
+- Rigorous 1st-order Euler–Maclaurin summation on arbitrary real intervals `a ≤ b` (`Finset.Ioc`)
+  and integer/natural intervals (`Finset.Ioc` and `Finset.Icc`), proved by integration by parts
+  and induction on unit-interval crossings.
+- Higher-order (`l`-fold integration by parts) Euler–Maclaurin remainder identity for `C^l` functions.
+- Harmonic asymptotic `∑_{n=1..N} 1/n = log N + γ + 1/(2N) + O(N⁻²)` bridging Mathlib's
+  `Real.eulerMascheroniConstant` and `Real.tendsto_harmonic_sub_log`.
+- Stirling / factorial log-sum asymptotics `∑_{n=1..N} log n = N log N - N + O(log N)` and
+  `∑_{n=1..N} log n = N log N - N + (1/2) log N + O(1)`.
 -/
--- Ported from AnalyticNumberTheory.AnalyticTools.Summation.EulerMaclaurin in the trusted Migrated/lixiang90 snapshot (author lixiang90); comments stripped, imports renamed.
-
-section
-
 
 noncomputable section
 
@@ -29,74 +36,91 @@ namespace AnalyticNumberTheory.AnalyticTools.Summation
 
 section SawtoothAndBernoulli
 
+/-- The 1-periodic sawtooth function `ψ(x) = {x} - 1/2`. -/
 def sawtooth (x : ℝ) : ℝ :=
   Int.fract x - 1 / 2
 
+/-- The 1-periodic Bernoulli function `B_k({x})`. -/
 def periodicBernoulli (k : ℕ) (x : ℝ) : ℝ :=
   bernoulliFun k (Int.fract x)
 
+/-- The normalized 1-periodic Bernoulli kernel `b_k(x) = B_k({x}) / k!`. -/
 def bernoulliKernel (k : ℕ) (x : ℝ) : ℝ :=
   periodicBernoulli k x / (k ! : ℝ)
 
+/-- `sawtooth` is 1-periodic. -/
 theorem sawtooth_periodic : Function.Periodic sawtooth 1 := by
   intro x
   have hfract : Int.fract (x + 1) = Int.fract x := by simp
   rw [sawtooth, hfract, sawtooth]
 
+/-- `sawtooth` is bounded in absolute value by `1 / 2`. -/
 theorem sawtooth_abs_le (x : ℝ) : |sawtooth x| ≤ 1 / 2 := by
   rw [sawtooth, abs_le]
   constructor
   · linarith [Int.fract_nonneg x]
   · linarith [Int.fract_lt_one x]
 
+/-- Value of `sawtooth` at any integer. -/
 @[simp]
 theorem sawtooth_intCast (n : ℤ) : sawtooth (n : ℝ) = -1 / 2 := by
   simp only [sawtooth, Int.fract_intCast]
   ring
 
+/-- Value of `sawtooth` at any natural number. -/
 @[simp]
 theorem sawtooth_natCast (n : ℕ) : sawtooth (n : ℝ) = -1 / 2 := by
   simpa only [Int.cast_natCast] using sawtooth_intCast (n : ℤ)
 
+/-- Formula for `sawtooth` on `[n, n + 1)`. -/
 theorem sawtooth_eq_on_Ico {n : ℤ} {x : ℝ} (hx : x ∈ Set.Ico (n : ℝ) (n + 1)) :
     sawtooth x = x - n - 1 / 2 := by
   have hfl : ⌊x⌋ = n := Int.floor_eq_iff.mpr hx
   rw [sawtooth, Int.fract, hfl]
 
+/-- `periodicBernoulli` is 1-periodic for every order `k`. -/
 theorem periodicBernoulli_periodic (k : ℕ) : Function.Periodic (periodicBernoulli k) 1 := by
   intro x
   have h1 : (1 : ℝ) = ((1 : ℤ) : ℝ) := Int.cast_one.symm
   rw [periodicBernoulli, h1, Int.fract_add_intCast, periodicBernoulli]
 
+/-- `bernoulliKernel` is 1-periodic for every order `k`. -/
 theorem bernoulliKernel_periodic (k : ℕ) : Function.Periodic (bernoulliKernel k) 1 := by
   intro x
   simp only [bernoulliKernel, periodicBernoulli_periodic k x]
 
+/-- `periodicBernoulli 0 x = 1`. -/
 @[simp]
 theorem periodicBernoulli_zero (x : ℝ) : periodicBernoulli 0 x = 1 := by
   simp [periodicBernoulli, bernoulliFun_zero]
 
+/-- `bernoulliKernel 0 x = 1`. -/
 @[simp]
 theorem bernoulliKernel_zero (x : ℝ) : bernoulliKernel 0 x = 1 := by
   simp [bernoulliKernel]
 
+/-- `periodicBernoulli 1 x = sawtooth x`. -/
 @[simp]
 theorem periodicBernoulli_one (x : ℝ) : periodicBernoulli 1 x = sawtooth x := by
   simp [periodicBernoulli, bernoulliFun_one, sawtooth]
 
+/-- `bernoulliKernel 1 x = sawtooth x`. -/
 @[simp]
 theorem bernoulliKernel_one (x : ℝ) : bernoulliKernel 1 x = sawtooth x := by
   simp [bernoulliKernel]
 
+/-- Explicit formula for `periodicBernoulli 2 x`. -/
 theorem periodicBernoulli_two (x : ℝ) :
     periodicBernoulli 2 x = (Int.fract x) ^ 2 - Int.fract x + 1 / 6 := by
   simp only [periodicBernoulli, bernoulliFun_two, one_div]
 
+/-- Explicit formula for `bernoulliKernel 2 x`. -/
 theorem bernoulliKernel_two (x : ℝ) :
     bernoulliKernel 2 x = ((Int.fract x) ^ 2 - Int.fract x + 1 / 6) / 2 := by
   rw [bernoulliKernel, periodicBernoulli_two]
   norm_num [Nat.factorial]
 
+/-- Explicit bound `|bernoulliKernel 2 x| ≤ 1 / 12` for all `x : ℝ`. -/
 theorem bernoulliKernel_two_abs_le (x : ℝ) : |bernoulliKernel 2 x| ≤ 1 / 12 := by
   rw [bernoulliKernel_two]
   have h0 : 0 ≤ Int.fract x := Int.fract_nonneg x
@@ -110,25 +134,30 @@ theorem bernoulliKernel_two_abs_le (x : ℝ) : |bernoulliKernel 2 x| ≤ 1 / 12 
   rw [abs_le]
   exact ⟨hlo, hhi⟩
 
+/-- Value of `periodicBernoulli k` at any integer. -/
 @[simp]
 theorem periodicBernoulli_intCast (k : ℕ) (n : ℤ) :
-    periodicBernoulli k (n : ℝ) = (bernoulli k : ℝ) := by
+    periodicBernoulli k (n : ℝ) = (_root_.bernoulli k : ℝ) := by
   rw [periodicBernoulli, Int.fract_intCast, bernoulliFun_eval_zero]
 
+/-- Value of `bernoulliKernel k` at any integer. -/
 @[simp]
 theorem bernoulliKernel_intCast (k : ℕ) (n : ℤ) :
-    bernoulliKernel k (n : ℝ) = (bernoulli k : ℝ) / (k ! : ℝ) := by
+    bernoulliKernel k (n : ℝ) = (_root_.bernoulli k : ℝ) / (k ! : ℝ) := by
   rw [bernoulliKernel, periodicBernoulli_intCast]
 
+/-- Value of `bernoulliKernel 2` at any integer is `1 / 12`. -/
 @[simp]
 theorem bernoulliKernel_two_intCast (n : ℤ) : bernoulliKernel 2 (n : ℝ) = 1 / 12 := by
   rw [bernoulliKernel_two, Int.fract_intCast]
   norm_num
 
+/-- Value of `bernoulliKernel 2` at any natural number is `1 / 12`. -/
 @[simp]
 theorem bernoulliKernel_two_natCast (n : ℕ) : bernoulliKernel 2 (n : ℝ) = 1 / 12 := by
   simpa only [Int.cast_natCast] using bernoulliKernel_two_intCast (n : ℤ)
 
+/-- `periodicBernoulli k` agrees with Mathlib's `periodizedBernoulli k` on `UnitAddCircle`. -/
 theorem periodicBernoulli_eq_periodizedBernoulli (k : ℕ) (x : ℝ) :
     periodicBernoulli k x = periodizedBernoulli k (x : UnitAddCircle) := by
   have hfrac : Int.fract x ∈ Set.Ico (0 : ℝ) (0 + 1) := by
@@ -144,6 +173,7 @@ theorem periodicBernoulli_eq_periodizedBernoulli (k : ℕ) (x : ℝ) :
     exact hper.int_mul ⌊x⌋ (Int.fract x)
   rw [hcoe, periodizedBernoulli, AddCircle.liftIco_coe_apply hfrac, periodicBernoulli]
 
+/-- For `k ≠ 1` (in particular all `k ≥ 2`), `periodicBernoulli k` is continuous everywhere on `ℝ`. -/
 theorem continuous_periodicBernoulli {k : ℕ} (hk : k ≠ 1) :
     Continuous (periodicBernoulli k) := by
   have hfun : periodicBernoulli k = fun x : ℝ => periodizedBernoulli k (x : UnitAddCircle) :=
@@ -151,10 +181,13 @@ theorem continuous_periodicBernoulli {k : ℕ} (hk : k ≠ 1) :
   rw [hfun]
   exact (periodizedBernoulli.continuous hk).comp (AddCircle.continuous_mk' 1)
 
+/-- For `k ≠ 1` (in particular all `k ≥ 2`), `bernoulliKernel k` is continuous everywhere on `ℝ`. -/
 theorem continuous_bernoulliKernel {k : ℕ} (hk : k ≠ 1) :
     Continuous (bernoulliKernel k) :=
   (continuous_periodicBernoulli hk).div_const _
 
+/-- On any closed unit interval `[n, n + 1]` (`n : ℤ`), `bernoulliKernel (k + 1)` (for `k ≥ 1`)
+equals `bernoulliFun (k + 1) (t - n) / (k + 1)!` at every point, including the right endpoint. -/
 theorem bernoulliKernel_eq_on_Icc {k : ℕ} (hk : 1 ≤ k) (n : ℤ) {t : ℝ}
     (ht : t ∈ Set.Icc (n : ℝ) (n + 1)) :
     bernoulliKernel (k + 1) t = bernoulliFun (k + 1) (t - n) / ((k + 1)! : ℝ) := by
@@ -167,11 +200,14 @@ theorem bernoulliKernel_eq_on_Icc {k : ℕ} (hk : 1 ≤ k) (n : ℤ) {t : ℝ}
   · have hfl : ⌊t⌋ = n := Int.floor_eq_iff.mpr ⟨ht.1, hlt⟩
     rw [bernoulliKernel, periodicBernoulli, Int.fract, hfl]
 
+/-- On the half-open unit interval `[n, n + 1)`, `bernoulliKernel k` equals
+`bernoulliFun k (t - n) / k!`. -/
 theorem bernoulliKernel_eq_on_Ico (k : ℕ) (n : ℤ) {t : ℝ} (ht : t ∈ Set.Ico (n : ℝ) (n + 1)) :
     bernoulliKernel k t = bernoulliFun k (t - n) / (k ! : ℝ) := by
   have hfl : ⌊t⌋ = n := Int.floor_eq_iff.mpr ht
   rw [bernoulliKernel, periodicBernoulli, Int.fract, hfl]
 
+/-- Global boundedness of `bernoulliKernel k` on `ℝ`. -/
 theorem bernoulliKernel_bounded (k : ℕ) : ∃ M : ℝ, 0 ≤ M ∧ ∀ x : ℝ, |bernoulliKernel k x| ≤ M := by
   have hcompact : IsCompact (Set.Icc (0 : ℝ) 1) := isCompact_Icc
   have hcont : ContinuousOn (fun y : ℝ => |bernoulliFun k y| / (k ! : ℝ)) (Set.Icc 0 1) :=
@@ -185,6 +221,7 @@ theorem bernoulliKernel_bounded (k : ℕ) : ∃ M : ℝ, 0 ≤ M ∧ ∀ x : ℝ
   rw [hval]
   exact (hM (Set.mem_image_of_mem _ hx)).trans (le_max_left _ _)
 
+/-- Interval integrability of `bernoulliKernel k * g` for any continuous `g` on `[a, b]`. -/
 theorem intervalIntegrable_bernoulliKernel_mul (k : ℕ) {g : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
     (hg : ContinuousOn g (Set.Icc a b)) :
     IntervalIntegrable (fun t => bernoulliKernel k t * g t) volume a b := by
@@ -201,6 +238,7 @@ theorem intervalIntegrable_bernoulliKernel_mul (k : ℕ) {g : ℝ → ℝ} {a b 
   rw [Real.norm_eq_abs, abs_mul, Real.norm_eq_abs]
   exact mul_le_mul_of_nonneg_right (hM t) (abs_nonneg _)
 
+/-- Integral of `sawtooth` over any unit interval `[n, n + 1]` is `0`. -/
 theorem integral_sawtooth_unit (n : ℤ) : ∫ t in (n : ℝ)..(n + 1), sawtooth t = 0 := by
   have hcongr : ∫ t in (n : ℝ)..(n + 1), sawtooth t =
       ∫ t in (n : ℝ)..(n + 1), (t - n - 1 / 2) := by
@@ -363,6 +401,8 @@ private lemma euler_maclaurin_first_order_natSteps :
       ← intervalIntegral.integral_add_adjacent_intervals hs_ac hs_cb]
     ring
 
+/-- **First-order Euler–Maclaurin summation formula** on an arbitrary real interval `[a, b]`
+(`a ≤ b`) indexed over `Finset.Ioc ⌊a⌋ ⌊b⌋`, with explicit derivative function `f'`. -/
 theorem euler_maclaurin_first_order_Ioc_int {a b : ℝ} (hab : a ≤ b) {f f' : ℝ → ℝ}
     (hf : ∀ t ∈ Set.Icc a b, HasDerivAt f (f' t) t)
     (hf' : ContinuousOn f' (Set.Icc a b)) :
@@ -376,6 +416,8 @@ theorem euler_maclaurin_first_order_Ioc_int {a b : ℝ} (hab : a ≤ b) {f f' : 
     omega
   exact euler_maclaurin_first_order_natSteps m a b hab hm f f' hf hf'
 
+/-- **First-order Euler–Maclaurin summation formula** on `[a, b]` (`0 ≤ a ≤ b`) indexed over
+`Finset.Ioc ⌊a⌋₊ ⌊b⌋₊`. -/
 theorem euler_maclaurin_first_order_Ioc_nat {a b : ℝ} (ha : 0 ≤ a) (hab : a ≤ b) {f f' : ℝ → ℝ}
     (hf : ∀ t ∈ Set.Icc a b, HasDerivAt f (f' t) t)
     (hf' : ContinuousOn f' (Set.Icc a b)) :
@@ -405,6 +447,8 @@ theorem euler_maclaurin_first_order_Ioc_nat {a b : ℝ} (ha : 0 ≤ a) (hab : a 
   rw [hsum]
   exact euler_maclaurin_first_order_Ioc_int hab hf hf'
 
+/-- **First-order Euler–Maclaurin summation formula** on `Finset.Ioc M N` for natural numbers
+`M ≤ N`. -/
 theorem euler_maclaurin_first_order_Ioc {M N : ℕ} (hMN : M ≤ N) {f f' : ℝ → ℝ}
     (hf : ∀ t ∈ Set.Icc (M : ℝ) N, HasDerivAt f (f' t) t)
     (hf' : ContinuousOn f' (Set.Icc (M : ℝ) N)) :
@@ -415,6 +459,8 @@ theorem euler_maclaurin_first_order_Ioc {M N : ℕ} (hMN : M ≤ N) {f f' : ℝ 
   rw [h]
   ring
 
+/-- **First-order Euler–Maclaurin summation formula** on `Finset.Icc M N` for natural numbers
+`M ≤ N`. -/
 theorem euler_maclaurin_first_order_Icc {M N : ℕ} (hMN : M ≤ N) {f f' : ℝ → ℝ}
     (hf : ∀ t ∈ Set.Icc (M : ℝ) N, HasDerivAt f (f' t) t)
     (hf' : ContinuousOn f' (Set.Icc (M : ℝ) N)) :
@@ -525,6 +571,7 @@ private lemma integral_bernoulliKernel_mul_eq_sub_natSteps {j : ℕ} (hj : 1 ≤
       ← intervalIntegral.integral_add_adjacent_intervals hJ1_ac hJ1_cb, h1, h2]
     ring
 
+/-- **Integration-by-parts step for periodic Bernoulli kernels** (`1 ≤ j`, `a ≤ b`). -/
 theorem integral_bernoulliKernel_mul_eq_sub {j : ℕ} (hj : 1 ≤ j) {a b : ℝ} (hab : a ≤ b)
     {g g' : ℝ → ℝ}
     (hg : ∀ t ∈ Set.Icc a b, HasDerivAt g (g' t) t)
@@ -539,6 +586,8 @@ theorem integral_bernoulliKernel_mul_eq_sub {j : ℕ} (hj : 1 ≤ j) {a b : ℝ}
     omega
   exact integral_bernoulliKernel_mul_eq_sub_natSteps hj m a b hab hm g g' hg hg'
 
+/-- **Higher-order Euler–Maclaurin summation formula** (`l ≥ 1`) on an arbitrary real interval
+`[a, b]` (`a ≤ b`) indexed over `Finset.Ioc ⌊a⌋ ⌊b⌋`. -/
 theorem euler_maclaurin_higher_order_Ioc_int {l : ℕ} (hl : 1 ≤ l) {a b : ℝ} (hab : a ≤ b)
     {f : ℝ → ℝ}
     (hf : ∀ j < l, ∀ t ∈ Set.Icc a b,
@@ -573,6 +622,8 @@ theorem euler_maclaurin_higher_order_Ioc_int {l : ℕ} (hl : 1 ≤ l) {a b : ℝ
     rw [hpow]
     ring
 
+/-- **Higher-order Euler–Maclaurin summation formula** (`l ≥ 1`) on `Finset.Ioc M N` for natural
+numbers `M ≤ N`. -/
 theorem euler_maclaurin_higher_order_Ioc {l : ℕ} (hl : 1 ≤ l) {M N : ℕ} (hMN : M ≤ N)
     {f : ℝ → ℝ}
     (hf : ∀ j < l, ∀ t ∈ Set.Icc (M : ℝ) N,
@@ -605,6 +656,8 @@ theorem euler_maclaurin_higher_order_Ioc {l : ℕ} (hl : 1 ≤ l) {M N : ℕ} (h
   rw [← hsum]
   exact h
 
+/-- **Higher-order Euler–Maclaurin summation formula** (`l ≥ 1`) on `Finset.Icc M N` for natural
+numbers `M ≤ N`. -/
 theorem euler_maclaurin_higher_order_Icc {l : ℕ} (hl : 1 ≤ l) {M N : ℕ} (hMN : M ≤ N)
     {f : ℝ → ℝ}
     (hf : ∀ j < l, ∀ t ∈ Set.Icc (M : ℝ) N,
@@ -705,6 +758,7 @@ private lemma integrableOn_bernoulliKernel_two_div_cube {x : ℝ} (hx : 0 < x) :
       _ = 1 / (24 * x ^ 2) := by rw [hIoi_cube]; ring
   exact ⟨hint, hbd⟩
 
+/-- Exact 2nd-order Euler–Maclaurin formula for the harmonic sum `∑_{1 ≤ n ≤ N} 1/n` (`1 ≤ N`). -/
 theorem harmonic_euler_maclaurin_second_order {N : ℕ} (hN : 1 ≤ N) :
     (harmonic N : ℝ) = Real.log N + 1 / 2 + 1 / (2 * (N : ℝ)) + 1 / 12 -
       1 / (12 * (N : ℝ) ^ 2) - 2 * ∫ t in (1 : ℝ)..N, bernoulliKernel 2 t / t ^ 3 := by
@@ -771,6 +825,8 @@ theorem harmonic_euler_maclaurin_second_order {N : ℕ} (hN : 1 ≤ N) :
   rw [hem, hint_main, hIcc_sum, hint_rem]
   ring
 
+/-- Expression for the Euler–Mascheroni constant `γ` via the 2nd-order Bernoulli remainder:
+`γ = 7/12 - 2 * ∫ t in Ioi 1, bernoulliKernel 2 t / t³`. -/
 theorem eulerMascheroniConstant_eq_bernoulliKernel_two_integral :
     Real.eulerMascheroniConstant =
       7 / 12 - 2 * ∫ t in Set.Ioi (1 : ℝ), bernoulliKernel 2 t / t ^ 3 := by
@@ -800,6 +856,8 @@ theorem eulerMascheroniConstant_eq_bernoulliKernel_two_integral :
       ((tendsto_const_nhds.add h1).sub h2).sub (h3.const_mul 2)
   exact tendsto_nhds_unique hlim1 hlim2
 
+/-- Explicit `O(N⁻²)` bound for the 2nd-order harmonic asymptotic (`1 ≤ N`):
+`|(harmonic N : ℝ) - (log N + γ + 1 / (2 * N))| ≤ 1 / (6 * N²)`. -/
 theorem abs_harmonic_sub_log_sub_gamma_sub_half_inv_le {N : ℕ} (hN : 1 ≤ N) :
     |(harmonic N : ℝ) - (Real.log N + Real.eulerMascheroniConstant + 1 / (2 * (N : ℝ)))| ≤
       1 / (6 * (N : ℝ) ^ 2) := by
@@ -830,6 +888,8 @@ theorem abs_harmonic_sub_log_sub_gamma_sub_half_inv_le {N : ℕ} (hN : 1 ≤ N) 
     _ ≤ 2 * (1 / (24 * (N : ℝ) ^ 2)) + 1 / (12 * (N : ℝ) ^ 2) := by gcongr; exact h2.2
     _ = 1 / (6 * (N : ℝ) ^ 2) := by ring
 
+/-- Big-O 2nd-order harmonic asymptotic:
+`∑_{n=1..N} 1/n = log N + γ + 1/(2N) + O(N⁻²)` as `N → ∞`. -/
 theorem harmonic_asymptotic_isBigO :
     (fun N : ℕ => (harmonic N : ℝ) -
         (Real.log N + Real.eulerMascheroniConstant + 1 / (2 * (N : ℝ))))
@@ -845,6 +905,7 @@ end HarmonicAsymptotic
 
 section StirlingLogSum
 
+/-- The sum `∑_{1 ≤ n ≤ N} log n` equals `Real.log (N ! : ℝ)`. -/
 theorem sum_log_eq_log_factorial (N : ℕ) :
     ∑ n ∈ Finset.Icc 1 N, Real.log (n : ℝ) = Real.log (N ! : ℝ) := by
   induction N with
@@ -854,6 +915,8 @@ theorem sum_log_eq_log_factorial (N : ℕ) :
       Real.log_mul (by positivity) (by positivity)]
     ring
 
+/-- First-order Euler–Maclaurin formula for `∑_{1 ≤ n ≤ N} log n` (`1 ≤ N`):
+`∑_{n=1..N} log n = N log N - N + 1 + (1/2) log N + ∫_1^N sawtooth(t) / t dt`. -/
 theorem sum_log_first_order_formula {N : ℕ} (hN : 1 ≤ N) :
     ∑ n ∈ Finset.Icc 1 N, Real.log (n : ℝ) =
       (N : ℝ) * Real.log N - N + 1 + Real.log N / 2 +
@@ -871,6 +934,7 @@ theorem sum_log_first_order_formula {N : ℕ} (hN : 1 ≤ N) :
   rw [hcongr] at hem
   linarith
 
+/-- Explicit `log N + 1` error bound for `∑_{1 ≤ n ≤ N} log n - (N log N - N)` (`1 ≤ N`). -/
 theorem abs_sum_log_sub_le {N : ℕ} (hN : 1 ≤ N) :
     |∑ n ∈ Finset.Icc 1 N, Real.log (n : ℝ) - ((N : ℝ) * Real.log N - N)| ≤ Real.log N + 1 := by
   have h1N : (1 : ℝ) ≤ N := Nat.one_le_cast.mpr hN
@@ -913,6 +977,8 @@ theorem abs_sum_log_sub_le {N : ℕ} (hN : 1 ≤ N) :
     _ ≤ 1 + Real.log N / 2 + Real.log N / 2 := by linarith
     _ = Real.log N + 1 := by ring
 
+/-- Stirling / factorial log-sum asymptotic:
+`∑_{n=1..N} log n = N log N - N + O(log N)` as `N → ∞`. -/
 theorem sum_log_sub_isBigO_log :
     (fun N : ℕ => ∑ n ∈ Finset.Icc 1 N, Real.log (n : ℝ) - ((N : ℝ) * Real.log N - N))
       =O[atTop] (fun N : ℕ => Real.log N) := by
@@ -927,6 +993,8 @@ theorem sum_log_sub_isBigO_log :
   rw [Real.norm_eq_abs, Real.norm_of_nonneg hpos]
   exact (abs_sum_log_sub_le h1N).trans (by linarith)
 
+/-- Refined Stirling log-sum bound with explicit `(1/2) log N` term (`1 ≤ N`):
+`|(∑_{n=1..N} log n) - (N log N - N + (1/2) log N)| ≤ 5 / 4`. -/
 theorem abs_sum_log_sub_half_log_le {N : ℕ} (hN : 1 ≤ N) :
     |∑ n ∈ Finset.Icc 1 N, Real.log (n : ℝ) -
         ((N : ℝ) * Real.log N - N + Real.log N / 2)| ≤ 5 / 4 := by
@@ -999,6 +1067,8 @@ theorem abs_sum_log_sub_half_log_le {N : ℕ} (hN : 1 ≤ N) :
   rw [abs_le]
   constructor <;> linarith
 
+/-- Refined Stirling log-sum asymptotic:
+`∑_{n=1..N} log n = N log N - N + (1/2) log N + O(1)` as `N → ∞`. -/
 theorem sum_log_sub_half_log_isBigO_one :
     (fun N : ℕ => ∑ n ∈ Finset.Icc 1 N, Real.log (n : ℝ) -
         ((N : ℝ) * Real.log N - N + Real.log N / 2))
@@ -1012,6 +1082,3 @@ end StirlingLogSum
 
 end AnalyticNumberTheory.AnalyticTools.Summation
 
-end
-
-end
