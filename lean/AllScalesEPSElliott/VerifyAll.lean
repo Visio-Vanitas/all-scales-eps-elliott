@@ -25,6 +25,9 @@ including projection, equation, and generated helper theorems. -/
 #print axioms AllScalesEPSElliott.classical_pnt_prime_sum_of_mod_five
 #print axioms AllScalesEPSElliott.proved_fundamental_sieve_input
 #print axioms AllScalesEPSElliott.proved_smooth_number_tail_input
+#print axioms AllScalesEPSElliott.Community.proved_oai007_truncated_site_weight
+#print axioms AllScalesEPSElliott.Community.proved_oai007_deleted_envelope
+#print axioms AllScalesEPSElliott.Community.oai007Input_of_wordwiseTrace
 #print axioms AllScalesEPSElliott.Community.harvest_binary_elliott_joint
 #print axioms AllScalesEPSElliott.Community.harvest_superpolynomial_rough_liouville_mobius
 #print axioms AllScalesEPSElliott.Community.harvest_all_scales_eps_bigOmega

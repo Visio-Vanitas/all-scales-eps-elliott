@@ -1,0 +1,173 @@
+{
+  "desk": "erdos",
+  "tasks": [
+    {
+      "id": "L-erdos-eps-mrt-halasz-bound",
+      "desk": "erdos",
+      "route_id": "all-scales-eps-elliott",
+      "program": "all-scales-eps-elliott",
+      "role": "lemma",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "imports": [],
+      "source": "Halasz (1968), Granville-Soundararajan, Tenenbaum III.4 Thm. 4.5; sub-lemma for L-erdos-eps-mrt-short-exponential (MRT arXiv:1503.05121v3 §2)",
+      "statement": "letI := Classical.propDecidable;\n∃ B : ℝ, 0 < B ∧ ∀ X : ℝ, 10 ≤ X → ∀ f : ℕ → ℂ,\n  f 1 = 1 → (∀ n : ℕ, 0 < n → ‖f n‖ ≤ 1) →\n  (∀ a b : ℕ, 0 < a → 0 < b → Nat.Coprime a b → f (a * b) = f a * f b) →\n  let M₁ : ℝ := sInf {v : ℝ | ∃ t : ℝ, |t| ≤ X ∧\n    v = Finset.sum (Nat.primesLE ⌊X⌋₊) (fun p : ℕ =>\n      (1 - (f p * star (Complex.exp (((t * Real.log (p : ℝ) : ℝ) : ℂ) * Complex.I))).re) / (p : ℝ))}\n  ‖Finset.sum (Finset.Icc 1 ⌊X⌋₊) f‖ ≤\n    B * X * (Real.exp (-M₁ / 4) + 1 / (Real.log X) ^ (1 / 4 : ℝ))",
+      "plain_statement": {
+        "zh": "定量 Halász 均值定理（MRT 定理 1.7 前置子引理 M1，无条件纯 Mathlib）",
+        "en": "Quantitative Halasz mean-value bound for 1-bounded multiplicative functions (MRT Thm 1.7 sub-lemma M1)"
+      },
+      "brief": {
+        "zh": "L-erdos-eps-mrt-short-exponential 的并行拆分子题 M1：无条件证明定量 Halász 均值界 |∑_{1 ≤ n ≤ X} f(n)| ≤ B X (exp(-M_1/4) + (log X)^(-1/4))，其中 M_1 = inf_{|t| ≤ X} D(f, n^(it); X)^2（对 f·χ 同样适用，因为 f·χ 仍为 1-有界乘性函数）。与 M2 组合即直接推出主弧子题 L-erdos-eps-mrt-major-arc。",
+        "en": "Parallel sub-lemma M1 for L-erdos-eps-mrt-short-exponential: prove unconditionally the quantitative Halasz mean-value bound |∑_{1 ≤ n ≤ X} f(n)| ≤ B X (exp(-M₁/4) + (log X)^(-1/4)) with M₁ = inf_{|t| ≤ X} D(f, n^(it); X)^2 (applies verbatim to character twists f·χ). Combines with M2 to prove L-erdos-eps-mrt-major-arc."
+      }
+    },
+    {
+      "id": "L-erdos-eps-mrt-l2-short-variance",
+      "desk": "erdos",
+      "route_id": "all-scales-eps-elliott",
+      "program": "all-scales-eps-elliott",
+      "role": "lemma",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "imports": [],
+      "source": "Matomaki-Radziwill (2016) & Matomaki-Radziwill-Tao arXiv:1503.05121v3 Thm. A.1; sub-lemma for L-erdos-eps-mrt-short-exponential",
+      "statement": "letI := Classical.propDecidable;\n∃ B : ℝ, 0 < B ∧ ∀ (X H : ℝ), 10 ≤ H → H ≤ X → ∀ f : ℕ → ℂ,\n  f 1 = 1 → (∀ n : ℕ, 0 < n → ‖f n‖ ≤ 1) →\n  (∀ a b : ℕ, 0 < a → 0 < b → Nat.Coprime a b → f (a * b) = f a * f b) →\n  ∃ t₀ : ℝ, |t₀| ≤ X ∧\n    (intervalIntegral (fun x : ℝ =>\n      ‖((1 / H : ℝ) : ℂ) * Finset.sum (Finset.Icc (max 1 ⌈x⌉₊) ⌊x + H⌋₊) f -\n        (((1 / H : ℝ) : ℂ) * intervalIntegral (fun u : ℝ =>\n            Complex.exp (((t₀ * Real.log u : ℝ) : ℂ) * Complex.I)) x (x + H) MeasureTheory.volume) *\n        (((1 / X : ℝ) : ℂ) * Finset.sum (Finset.Icc (max 1 ⌈X⌉₊) ⌊2 * X⌋₊) (fun n : ℕ =>\n            f n * Complex.exp (((-t₀ * Real.log (n : ℝ) : ℝ) : ℂ) * Complex.I)))‖ ^ 2)\n      X (2 * X) MeasureTheory.volume) ≤\n    B * X * ((Real.log (Real.log H) / Real.log H) ^ 2 + 1 / (Real.log X) ^ (1 / 50 : ℝ))",
+      "plain_statement": {
+        "zh": "Matomäki–Radziwiłł–Tao 复乘性函数短区间 L2 方差定理（MRT 定理 A.1，子引理 M2）",
+        "en": "Matomaki-Radziwill-Tao complex short-interval L2 variance theorem (MRT Thm A.1, sub-lemma M2)"
+      },
+      "brief": {
+        "zh": "L-erdos-eps-mrt-short-exponential 的并行拆分子题 M2：证明 Matomäki–Radziwiłł (2016) / MRT (arXiv:1503.05121v3, Thm A.1) 复 1-有界乘性函数短区间 L2 方差界：存在 |t_0| ≤ X，使短区间均值 (1/H) ∑_{x < n ≤ x+H} f(n) 与经 u^(it_0) 调制的长区间均值之 L2 误差不超过 B X ((log log H / log H)^2 + (log X)^(-1/50))。与 M1 组合即得主弧子题 L-erdos-eps-mrt-major-arc。",
+        "en": "Parallel sub-lemma M2 for L-erdos-eps-mrt-short-exponential: prove the complex Matomaki-Radziwill short-interval L2 variance bound (MRT arXiv:1503.05121v3, Thm. A.1) for arbitrary 1-bounded multiplicative f : ℕ → ℂ with optimal archimedean frequency |t₀| ≤ X. Combines with M1 to close L-erdos-eps-mrt-major-arc."
+      }
+    },
+    {
+      "id": "L-erdos-eps-mrt-major-arc",
+      "desk": "erdos",
+      "route_id": "all-scales-eps-elliott",
+      "program": "all-scales-eps-elliott",
+      "role": "lemma",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "imports": [],
+      "source": "Matomaki-Radziwill-Tao (2015 / arXiv:1503.05121v3) §2 (Major-arc half of Thm. 1.7)",
+      "statement": "letI := Classical.propDecidable;\n∃ B : ℝ, 0 < B ∧ ∀ (X H : ℝ), 10 ≤ H → H ≤ X → ∀ f : ℕ → ℂ,\n  f 1 = 1 → (∀ n : ℕ, 0 < n → ‖f n‖ ≤ 1) →\n  (∀ a b : ℕ, 0 < a → 0 < b → Nat.Coprime a b → f (a * b) = f a * f b) →\n  ∀ α : ℝ,\n    let Q : ℝ := min ((Real.log X) ^ (1 / 125 : ℝ)) ((Real.log H) ^ 5)\n    (∃ q : ℕ, 1 ≤ q ∧ (q : ℝ) ≤ Q ∧ ∃ a : ℤ, |α - (a : ℝ) / (q : ℝ)| ≤ Q / H) →\n    let M : ℝ := sInf {v : ℝ | ∃ q : ℕ, 0 < q ∧ (q : ℝ) ≤ Q ∧\n      ∃ χ : DirichletCharacter ℂ q, ∃ t : ℝ, |t| ≤ X ∧\n        v = Finset.sum (Nat.primesLE ⌊X⌋₊) (fun p : ℕ =>\n          (1 - (f p * star (χ (p : ZMod q) *\n            Complex.exp (((t * Real.log (p : ℝ) : ℝ) : ℂ) * Complex.I))).re) / (p : ℝ))}\n    (intervalIntegral (fun x : ℝ => ‖Finset.sum (Finset.Icc (max 1 ⌈x⌉₊) ⌊x + H⌋₊)\n        (fun n : ℕ => f n * Complex.exp (((2 * Real.pi * α * (n : ℤ) : ℝ) : ℂ) * Complex.I))‖)\n      (0 : ℝ) X MeasureTheory.volume) ≤\n      B * H * X * (Real.exp (-M / 20) + Real.log (Real.log H) / Real.log H +\n        1 / (Real.log X) ^ (1 / 700 : ℝ))",
+      "plain_statement": {
+        "zh": "MRT (2015) 定理 1.7 主弧半部：|α - a/q| ≤ Q/H（1 ≤ q ≤ Q，子题 M3）",
+        "en": "Major-arc half of MRT (2015) Theorem 1.7: |α - a/q| ≤ Q/H with 1 ≤ q ≤ Q (sub-task M3)"
+      },
+      "brief": {
+        "zh": "L-erdos-eps-mrt-short-exponential 的精确两半拆分之主弧半部（M3）：在存在 1 ≤ q ≤ Q = min((log X)^(1/125), (log H)^5) 与 a ∈ Z 满足 |α - a/q| ≤ Q/H 时成立。与劣弧半部 L-erdos-eps-mrt-minor-arc 无缝拼接（5 行 Lean）即直接闭合父题 L-erdos-eps-mrt-short-exponential。证明路线见 MRT arXiv:1503.05121v3 §2（子区间切分 + 特征正交分解 + M1 定量 Halász + M2 短区间 L2 方差）。",
+        "en": "Exact major-arc half (M3) of L-erdos-eps-mrt-short-exponential: assumes ∃ 1 ≤ q ≤ Q, a ∈ ℤ with |α - a/q| ≤ Q/H where Q = min((log X)^(1/125), (log H)^5). Together with L-erdos-eps-mrt-minor-arc (exact complement), closes L-erdos-eps-mrt-short-exponential in 5 lines of Lean. Proof follows MRT arXiv:1503.05121v3 §2 via M1 + M2."
+      }
+    },
+    {
+      "id": "L-erdos-eps-mrt-minor-arc",
+      "desk": "erdos",
+      "route_id": "all-scales-eps-elliott",
+      "program": "all-scales-eps-elliott",
+      "role": "lemma",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "imports": [],
+      "source": "Matomaki-Radziwill-Tao (2015 / arXiv:1503.05121v3) §3 (Minor-arc half of Thm. 1.7)",
+      "statement": "letI := Classical.propDecidable;\n∃ B : ℝ, 0 < B ∧ ∀ (X H : ℝ), 10 ≤ H → H ≤ X → ∀ f : ℕ → ℂ,\n  f 1 = 1 → (∀ n : ℕ, 0 < n → ‖f n‖ ≤ 1) →\n  (∀ a b : ℕ, 0 < a → 0 < b → Nat.Coprime a b → f (a * b) = f a * f b) →\n  ∀ α : ℝ,\n    let Q : ℝ := min ((Real.log X) ^ (1 / 125 : ℝ)) ((Real.log H) ^ 5)\n    (∀ q : ℕ, 1 ≤ q → (q : ℝ) ≤ Q → ∀ a : ℤ, Q / H < |α - (a : ℝ) / (q : ℝ)|) →\n    (intervalIntegral (fun x : ℝ => ‖Finset.sum (Finset.Icc (max 1 ⌈x⌉₊) ⌊x + H⌋₊)\n        (fun n : ℕ => f n * Complex.exp (((2 * Real.pi * α * (n : ℤ) : ℝ) : ℂ) * Complex.I))‖)\n      (0 : ℝ) X MeasureTheory.volume) ≤\n      B * H * X * (Real.log (Real.log H) / Real.log H +\n        1 / (Real.log X) ^ (1 / 700 : ℝ))",
+      "plain_statement": {
+        "zh": "MRT (2015) 定理 1.7 劣弧半部（纯 Ramaré 恒等式 + 双线性色散，完全无需 Halász / 特征，子题 M4）",
+        "en": "Minor-arc half of MRT (2015) Theorem 1.7 via Ramare identity and bilinear dispersion (sub-task M4)"
+      },
+      "brief": {
+        "zh": "L-erdos-eps-mrt-short-exponential 的精确两半拆分之劣弧半部（M4）：当对所有 1 ≤ q ≤ Q = min((log X)^(1/125), (log H)^5) 与 a ∈ Z 均有 |α - a/q| > Q/H 时，短指数和 L1 平均直接满足 B H X (log log H / log H + (log X)^(-1/700))，完全不涉及伪装距离 M、Dirichlet 特征或 Halász 定理！纯靠 Dirichlet 逼近 + Ramaré 素数分解 + Cauchy–Schwarz 双线性几何和色散（MRT arXiv:1503.05121v3 §3）。与 M3 无缝拼接直接闭合父题。",
+        "en": "Exact minor-arc half (M4) of L-erdos-eps-mrt-short-exponential: when |α - a/q| > Q/H for all 1 ≤ q ≤ Q and a ∈ ℤ, proves the L1 bound B H X (log log H / log H + (log X)^(-1/700)) completely independent of pretentious distance M, Dirichlet characters, or Halasz. Follows MRT arXiv:1503.05121v3 §3 via Dirichlet approximation, Ramare's identity, and Cauchy-Schwarz bilinear dispersion. Pairs with M3 to close the parent task directly."
+      }
+    },
+    {
+      "id": "L-erdos-eps-oai007-finite-residue-law",
+      "desk": "erdos",
+      "route_id": "all-scales-eps-elliott",
+      "program": "all-scales-eps-elliott",
+      "role": "lemma",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "imports": [],
+      "source": "Braverman (2010, J. ACM 57, Cor. 2) + OpenAI 007 (231fff3d §02 Lemma q:finite-law) + Appendix A Step 1 of paper/main.pdf",
+      "statement": "letI := Classical.propDecidable;\n∃ C₁ : ℝ, 0 < C₁ ∧ ∀ A : ℝ, 1000 ≤ A → C₁ + 20 < A →\n  Filter.Eventually (fun L : ℝ =>\n    ∀ (l : ℕ) (R : Finset ℕ), 1 ≤ l → (l : ℝ) ≤ Real.exp L →\n    (∀ p ∈ R, Nat.Prime p ∧ (p : ℝ) ≤ Real.exp L ∧ Nat.Coprime p l) →\n    let M : Finset ℕ := insert l R\n    ∀ (d S : ℕ) (hS : 0 < S), d ≤ 20 → (S : ℝ) ≤ Real.exp (L ^ (6 : ℕ)) →\n    ∀ (mod0 : Fin S → ↥M) (off0 rem0 : Fin S → ℤ)\n      (op : Fin d → Fin S → Fin 3) (src1 : Fin d → Fin S → Fin S)\n      (fan : Fin d → Fin S → Finset (Fin S)),\n    let step : Fin d → (Fin S → Bool) → (Fin S → Bool) := fun j prev w =>\n      if (op j w).val = 0 then !(prev (src1 j w))\n      else if (op j w).val = 1 then decide (∀ u ∈ fan j w, prev u = true)\n      else decide (∃ u ∈ fan j w, prev u = true)\n    let eval : (Fin S → Bool) → Bool := fun init =>\n      (List.finRange d).foldl (fun prev j => step j prev) init ⟨0, hS⟩\n    let initInt : ℤ → Fin S → Bool := fun n w =>\n      decide (Int.ModEq ((mod0 w).val : ℤ) (n + off0 w) (rem0 w))\n    let initProd : ((m : ↥M) → Fin m.val) → Fin S → Bool := fun x w =>\n      decide (Int.ModEq ((mod0 w).val : ℤ) (((x (mod0 w)).val : ℤ) + off0 w) (rem0 w))\n    ∀ (a₀ : ℤ) (N : ℕ), Real.exp (L ^ A / 2) ≤ (N : ℝ) →\n      |(((Finset.range N).filter (fun t : ℕ => eval (initInt (a₀ + (t : ℤ))) = true)).card : ℝ) / (N : ℝ) -\n        (((Finset.univ : Finset ((m : ↥M) → Fin m.val)).filter (fun x => eval (initProd x) = true)).card : ℝ) /\n          (Finset.prod M (fun m => (m : ℝ)))| ≤\n        Real.exp (-(L ^ (10 : ℕ))))\n  Filter.atTop",
+      "plain_statement": {
+        "zh": "Braverman 有界独立有限余数比较引理（对 1 ≤ l ≤ e^L 一致，007 G1 子题 W1）",
+        "en": "Uniform finite-residue AC0 circuit comparison via Braverman bounded independence (007 G1 sub-task W1)"
+      },
+      "brief": {
+        "zh": "L-erdos-eps-oai007-wordwise-trace (G1) 的并行拆分子题 W1（对应论文附录 A Step 1 与 OpenAI 007 §02 Lemma q:finite-law）：证明任意深度 ≤ 20、宽度 ≤ exp(L^6) 的余数等式 AC0 布尔电路（模数为 {l} ∪ R，1 ≤ l ≤ e^L，R 为与 l 互素的 ≤ e^L 素数集），在长度 N ≥ exp(L^A/2) 的连续整数区间上的经验频率与独立均匀乘积律之差不超过 exp(-L^10)。",
+        "en": "Parallel sub-task W1 for L-erdos-eps-oai007-wordwise-trace (G1), corresponding to Appendix A Step 1 of paper/main.pdf and OpenAI 007 §02 Lemma q:finite-law: prove via Braverman bounded independence + CRT that any depth-≤ 20, width-≤ exp(L^6) AC0 Boolean circuit of residue equalities modulo {l} ∪ R (1 ≤ l ≤ e^L, R primes ≤ e^L coprime to l) has integer-interval average vs product-law discrepancy ≤ exp(-L^10) for N ≥ exp(L^A/2)."
+      }
+    },
+    {
+      "id": "L-erdos-eps-oai007-random-prime-rank",
+      "desk": "erdos",
+      "route_id": "all-scales-eps-elliott",
+      "program": "all-scales-eps-elliott",
+      "role": "lemma",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "imports": [],
+      "source": "OpenAI 007 (231fff3d §05 Lemma q:rank-probability) + Appendix A Step 3(ii) of paper/main.pdf",
+      "statement": "letI := Classical.propDecidable;\n∀ (P : Finset ℕ) (μ : ℕ → ℝ) (α M : ℝ) (r : ℕ),\n  P.Nonempty → (∀ p ∈ P, Nat.Prime p) →\n  (∀ p ∈ P, 0 ≤ μ p) → Finset.sum P μ = 1 → 0 ≤ α → (∀ p ∈ P, μ p ≤ α) →\n  1 ≤ r → 2 ≤ M →\n  ∀ (B : Matrix (Fin r) (Fin r) ℤ) (f : (Fin r → ℕ) → (Fin r → ℤ)),\n    Matrix.det B ≠ 0 →\n    (∀ (y y' : Fin r → ℕ), (∀ i : Fin r, y i ∈ P) → (∀ i : Fin r, y' i ∈ P) →\n      ∀ i : Fin r, |(Finset.sum Finset.univ (fun j : Fin r =>\n        B i j * ((y j : ℤ) - (y' j : ℤ))) : ℝ)| ≤ M) →\n    Finset.sum (Finset.univ : Finset (Fin r → ↥P)) (fun c =>\n      Finset.sum (Finset.univ : Finset (Fin r → ↥P)) (fun y =>\n        if ∀ i : Fin r, ((c i).val : ℤ) ∣\n            (Finset.sum Finset.univ (fun j : Fin r => B i j * ((y j).val : ℤ)) +\n              f (fun j => (c j).val) i)\n        then (Finset.prod Finset.univ (fun i : Fin r => μ (c i).val * μ (y i).val))\n        else 0)) ≤\n      (α * (1 + (⌊Real.log M / Real.log 2⌋₊ : ℝ))) ^ ((r : ℝ) / 2)",
+      "plain_statement": {
+        "zh": "随机素数整除矩阵秩概率上界引理（OpenAI 007 §05 Lemma q:rank-probability，007 G1 子题 W2）",
+        "en": "Random-prime divisibility rank probability bound (OpenAI 007 §05 Lemma q:rank-probability, 007 G1 sub-task W2)"
+      },
+      "brief": {
+        "zh": "L-erdos-eps-oai007-wordwise-trace (G1) 的并行拆分子题 W2（纯组合/线性代数/初等整除，零图论样板！对应 OpenAI 007 §05 Lemma q:rank-probability 与论文附录 A Step 3(ii)）：设 P 为有限非空素数集，μ 为最大单点质量 ≤ α 的概率测度，B ∈ M_r(Z) 可逆，|(B(y-y'))_i| ≤ M。则独立抽取 c, y ∈ P^r 时，对所有 i 均有 c_i | (B y + f(c))_i 的概率不超过 (α (1 + ⌊log_2 M⌋))^(r/2)。证明：对 c 用 Cauchy–Schwarz 消去 f(c)，再按 B(y - y') 的非零坐标数计数。",
+        "en": "Parallel sub-task W2 for L-erdos-eps-oai007-wordwise-trace (G1) — pure combinatorics, linear algebra, and elementary divisibility with zero graph boilerplate (OpenAI 007 §05 Lemma q:rank-probability; paper/main.pdf Appendix A Step 3(ii)): for nonsingular B ∈ M_r(ℤ), arbitrary f : P^r → ℤ^r, and |(B(y-y'))_i| ≤ M, prove P(∀ i, c_i | (By + f(c))_i) ≤ (α(1 + ⌊log₂ M⌋))^(r/2) by Cauchy-Schwarz over c to eliminate f(c) followed by counting distinct prime divisors of nonzero coordinates of B(y - y')."
+      }
+    },
+    {
+      "id": "L-erdos-eps-oai007-witness-cover",
+      "desk": "erdos",
+      "route_id": "all-scales-eps-elliott",
+      "program": "all-scales-eps-elliott",
+      "role": "lemma",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "imports": [],
+      "source": "OpenAI 007 (231fff3d §05 Lemma q:witness-cover) + Appendix A Step 3(iii) of paper/main.pdf",
+      "statement": "letI := Classical.propDecidable;\n∀ (S₁ m smax : ℕ), 1 ≤ S₁ → 1 ≤ smax →\n  ∀ (supp : Fin m → Finset (Fin S₁)) (I : Fin m → (Fin S₁ → Bool) → ℤ),\n    (∀ w : Fin m, (supp w).card ≤ smax) →\n    (∀ w : Fin m, ∀ x : Fin S₁ → Bool, I w x = 0 ∨ I w x = 1) →\n    (∀ w : Fin m, ∀ x y : Fin S₁ → Bool,\n      (∀ u ∈ supp w, x u = y u) → I w x = I w y) →\n    let G : (Fin S₁ → Bool) → ℤ := fun x =>\n      Finset.prod Finset.univ (fun w : Fin m => 1 - I w x)\n    Finset.sum (Finset.univ : Finset (Fin S₁ → Bool)) (fun x =>\n      ((-1 : ℤ) ^ (Finset.univ.filter (fun u : Fin S₁ => x u = false)).card) * G x) ≠ 0 →\n    ∃ (x₀ : Fin S₁ → Bool) (T : Finset (Fin m)),\n      S₁ ≤ T.card * smax ∧\n      (∀ w ∈ T, I w x₀ = 1) ∧\n      (∀ w ∈ T, ∃ u ∈ supp w, ∀ w' ∈ T, w' ≠ w → u ∉ supp w')",
+      "plain_statement": {
+        "zh": "离散混合差分非零蕴含带私有单次素数的极小见证覆盖（OpenAI 007 §05 Lemma q:witness-cover，007 G1 子题 W3）",
+        "en": "Nonzero discrete mixed difference implies inclusion-minimal active witness cover with private coordinates (007 G1 sub-task W3)"
+      },
+      "brief": {
+        "zh": "L-erdos-eps-oai007-wordwise-trace (G1) 的并行拆分子题 W3（纯有限组合，对应 OpenAI 007 §05 Lemma q:witness-cover 与论文附录 A Step 3(iii)）：展开乘积 G(x) = ∏_w (1 - I_w(x))，若关于 S_1 个单次坐标的混合交替差分 Δ G ≠ 0，则必存在某个混合赋值 x_0 与同时激活的极小覆盖集 T（|T| ≥ S_1 / smax），使 T 中每个见证 w 都拥有至少一个私有单次坐标 u ∈ supp(w)。",
+        "en": "Parallel sub-task W3 for L-erdos-eps-oai007-wordwise-trace (G1) — pure finite combinatorics (OpenAI 007 §05 Lemma q:witness-cover; Appendix A Step 3(iii)): if the full mixed alternating difference ΔG of G(x) = ∏_w (1 - I_w(x)) over S₁ coordinates is nonzero and each supp(w) has size ≤ smax, then there exist a hybrid assignment x₀ and an inclusion-minimal simultaneously active cover T with |T| ≥ S₁ / smax where every w ∈ T has a private coordinate in supp(w)."
+      }
+    },
+    {
+      "id": "L-erdos-eps-oai007-forest-coding",
+      "desk": "erdos",
+      "route_id": "all-scales-eps-elliott",
+      "program": "all-scales-eps-elliott",
+      "role": "lemma",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "imports": [],
+      "source": "OpenAI 007 (231fff3d §06 Lemma q:forest-code) + Appendix A Step 4 of paper/main.pdf",
+      "statement": "letI := Classical.propDecidable;\n∃ C : ℝ, 0 < C ∧ ∀ (k r B I : ℕ), 1 ≤ k → 1 ≤ r → 1 ≤ B →\n  let Admissible : (Fin (2 * k) → Fin (2 * k) → Bool) → Prop := fun eqv =>\n    ∃ (z : Fin (2 * k) → ℕ) (Imp : Finset (Fin (2 * k)))\n      (blk : Fin (2 * k) → Fin B) (t : Fin (2 * k) → ℝ),\n      (∀ a b : Fin (2 * k), eqv a b = decide (z a = z b)) ∧\n      Imp.card ≤ I ∧\n      (∀ a₁ a₂ a₃ : Fin (2 * k), a₁ ∉ Imp → a₃ ∉ Imp → a₁ ≤ a₂ → a₂ ≤ a₃ →\n        blk a₁ = blk a₃ → a₂ ∉ Imp ∧ blk a₂ = blk a₁) ∧\n      (∀ a₁ a₂ a₃ : Fin (2 * k), a₁ ∉ Imp → a₂ ∉ Imp → a₃ ∉ Imp → a₁ ≤ a₂ → a₂ ≤ a₃ →\n        blk a₁ = blk a₃ → z a₁ = z a₃ → z a₂ = z a₁) ∧\n      (∀ (b : Fin B) (ℓ : ℕ),\n        let R : Finset (Fin (2 * k)) :=\n          Finset.univ.filter (fun a : Fin (2 * k) => a ∉ Imp ∧ blk a = b ∧ z a = ℓ);\n        R.Nonempty → Finset.sum R t ≠ 0) ∧\n      (let v : Fin (2 * k) → (ℕ →₀ ℝ) := fun i =>\n          Finset.sum (Finset.univ.filter (fun a : Fin (2 * k) => a < i))\n            (fun a => Finsupp.single (z a) (t a));\n        ¬∃ (idx₁ idx₂ : Fin r → Fin (2 * k)),\n          (∀ j : Fin r, idx₁ j ∉ Imp ∧ idx₂ j ∉ Imp ∧ z (idx₁ j) = z (idx₂ j)) ∧\n          LinearIndependent ℝ (Sum.elim\n            (fun j : Fin r => Finsupp.single (z (idx₁ j)) (1 : ℝ))\n            (fun j : Fin r => v (idx₁ j) - v (idx₂ j))));\n  (((Finset.univ : Finset (Fin (2 * k) → Fin (2 * k) → Bool)).filter Admissible).card : ℝ) ≤\n    Real.exp (C * (k : ℝ)) * ((4 * k + 2 : ℕ) : ℝ) ^ (C * (((r + 1) * B + I : ℕ) : ℝ))",
+      "plain_statement": {
+        "zh": "低秩商空间关联森林编码计数界（OpenAI 007 §06 Lemma q:forest-code，007 G1 子题 W4）",
+        "en": "Low-rank quotient incidence forest coding pattern count bound (OpenAI 007 §06 Lemma q:forest-code, 007 G1 sub-task W4)"
+      },
+      "brief": {
+        "zh": "L-erdos-eps-oai007-wordwise-trace (G1) 的并行拆分子题 W4（纯线性代数 + 森林组合编码，零算术样板！对应 OpenAI 007 §06 Lemma q:forest-code 与论文附录 A Step 4）：对所有满足 ≤ I 个非完美位、≤ B 个单调连续完美块、块内同标签连续且段和 ≠ 0、形式出发向量无 r 对联合线性无关对的标签等价划分，证其总数不超过 exp(C k) (4k+2)^(C ((r+1)B + I))（与系数 t 无关）。证明：取极大线性无关对的张成 D_0，作商 V/D_0 构造直线-交点二部森林并用括号遍历编码。",
+        "en": "Parallel sub-task W4 for L-erdos-eps-oai007-wordwise-trace (G1) — pure linear algebra and ordered-forest combinatorics with zero arithmetic boilerplate (OpenAI 007 §06 Lemma q:forest-code; Appendix A Step 4): prove that the number of column equality partitions admitting ≤ I imperfect positions, ≤ B contiguous perfect blocks with nonzero contiguous runs, and fewer than r jointly ℝ-independent formal pairs (e_z, v(i) - v(i')) is at most exp(C k) (4k+2)^(C ((r+1)B + I)), independent of coefficients t, by quotienting by a maximal independent subspace D₀ and encoding regular runs as unique simple paths in the bipartite line-point incidence forest."
+      }
+    }
+  ]
+}

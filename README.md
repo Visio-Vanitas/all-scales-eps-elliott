@@ -1,9 +1,9 @@
 # Uniform Quantitative Binary Elliott Correlations and Unconditional All-Scales Erdős–Pomerance–Sárközy Asymptotics
 
 [![Lean 4](https://img.shields.io/badge/Lean-4.36.0-blue.svg)](https://lean-lang.org/)
-[![Modules](https://img.shields.io/badge/Lean-196%20modules%20%7C%2043%2C441%20lines-brightgreen.svg)](lean/AllScalesEPSElliott.lean)
-[![Theorems](https://img.shields.io/badge/Verified-2%2C332%20kernel%20theorems%20%7C%200%20sorry%20%7C%200%20custom%20axioms-brightgreen.svg)](lean/AllScalesEPSElliott/VerifyAll.lean)
-[![Interfaces](https://img.shields.io/badge/Interfaces-4%2F8%20discharged%20%7C%204%20remaining-informational.svg)](lean/AllScalesEPSElliott/Community/DischargedInputs.lean)
+[![Modules](https://img.shields.io/badge/Lean-204%20modules%20%7C%2051%2C782%20lines-brightgreen.svg)](lean/AllScalesEPSElliott.lean)
+[![Theorems](https://img.shields.io/badge/Verified-2%2C465%20kernel%20theorems%20%7C%200%20sorry%20%7C%200%20custom%20axioms-brightgreen.svg)](lean/AllScalesEPSElliott/VerifyAll.lean)
+[![Interfaces](https://img.shields.io/badge/Interfaces-4%20%2B%20G2%2FG3%20discharged%20%7C%204%20remaining-informational.svg)](lean/AllScalesEPSElliott/Community/DischargedInputs.lean)
 
 Preprint manuscript ([`paper/main.pdf`](paper/main.pdf), [`paper/main.tex`](paper/main.tex)) and Lean 4.36.0 formalization of:
 1. **Uniform Quantitative Ordinary Binary Elliott Theorem & Two-Sided Symmetry** (`MainTheorem.lean`, `SymmetricElliott.lean`): scale-uniform bounds for arbitrary $1$-bounded complex multiplicative functions $f_1, f_2$ in arithmetic progressions with moving shift $1 \le h \le L^{1/100}$, moving modulus $1 \le l \le L^{\varepsilon_0}$ (normalized $l/X$) or unrestricted $l \ge 1$ (unnormalized $1/X$), arbitrary residue $b \in \mathbb{Z}$, and symmetric non-pretentiousness on either $f_1$ or $f_2$.
@@ -86,11 +86,11 @@ Machine-checked with zero external literature inputs ([`NecessityCounterexamples
 
 ---
 
-## Literature Interface Audit (4 Discharged in Lean 4, 4 Remaining)
+## Literature Interface Audit (4 Full + G2/G3 Discharged in Pure Mathlib, 4 Remaining)
 
-Every external published theorem is represented as an explicit typed `Prop` structure in [`LiteratureInputs.lean`](lean/AllScalesEPSElliott/LiteratureInputs.lean) (`0` custom `axiom` declarations anywhere). **Four of the eight structures are now formally proved unconditionally inside Lean 4** ([`Community/DischargedInputs.lean`](lean/AllScalesEPSElliott/Community/DischargedInputs.lean)):
+Every external published theorem is represented as an explicit typed `Prop` structure in [`LiteratureInputs.lean`](lean/AllScalesEPSElliott/LiteratureInputs.lean) (`0` custom `axiom` declarations anywhere). **Four full structures plus two of the three components of `OpenAI007WordwiseTraceAndCutInput` (G2 and G3) are now formally proved unconditionally in pure Mathlib** ([`Community/DischargedInputs.lean`](lean/AllScalesEPSElliott/Community/DischargedInputs.lean), [`Community/Oai007CutAndSiteBridge.lean`](lean/AllScalesEPSElliott/Community/Oai007CutAndSiteBridge.lean)):
 
-### Formally Discharged in Lean 4 (4 / 8)
+### Formally Discharged in Lean 4 (Pure Mathlib, Zero GRH)
 
 | # | Lean `Prop` Interface | Formal Proof in This Repository | Underlying Published Result |
 |---|---|---|---|
@@ -98,23 +98,34 @@ Every external published theorem is represented as an explicit typed `Prop` stru
 | 2 | `ClassicalPNTPrimeSumInput` | [`Community/ClassicalPNTPrimeSumProof.lean`](lean/AllScalesEPSElliott/Community/ClassicalPNTPrimeSumProof.lean) (`classical_pnt_prime_sum_of_mod_five`, Abel partial summation from `ModFiveThetaInput`) | Classical PNT intermediate-height prime sum on $(\exp((\log X)^{1/2}), X/2]$. |
 | 3 | `FundamentalSieveLemmaInput` | [`Community/FundamentalSieveBridge.lean`](lean/AllScalesEPSElliott/Community/FundamentalSieveBridge.lean) (`proved_fundamental_sieve_input`, via `KcOmegaFundamentalSieve`) | 2D Fundamental Lemma of Sieve Theory, Friedlander–Iwaniec (2010), Thm. 6.12. |
 | 4 | `SmoothNumberTailInput` | [`Community/SmoothNumberTailHelpers.lean`](lean/AllScalesEPSElliott/Community/SmoothNumberTailHelpers.lean), [`SmoothNumberTailSieve.lean`](lean/AllScalesEPSElliott/Community/SmoothNumberTailSieve.lean), [`SmoothNumberTailProof.lean`](lean/AllScalesEPSElliott/Community/SmoothNumberTailProof.lean) (`proved_smooth_number_tail_input`, via Rankin Euler domination + `CanfieldErdosPomerance1983SmoothNumbersUniform`) | Rankin / de Bruijn (1951) & Canfield–Erdős–Pomerance (1983) smooth-part tail. |
+| 5 | `OpenAI007WordwiseTraceAndCutInput` (G2: `deleted_envelope`) | [`Community/Oai007CutAndSiteBridge.lean`](lean/AllScalesEPSElliott/Community/Oai007CutAndSiteBridge.lean) (`proved_oai007_deleted_envelope`, via `EpsOai007DeletedEnvelope` + 5 sub-modules) | Unphased deleted-envelope cut bound (`openai/math` `231fff3d` & Appendix A). |
+| 6 | `OpenAI007WordwiseTraceAndCutInput` (G3: `truncated_site_weight`) | [`Community/Oai007CutAndSiteBridge.lean`](lean/AllScalesEPSElliott/Community/Oai007CutAndSiteBridge.lean) (`proved_oai007_truncated_site_weight`, via `EpsOai007TruncatedSiteWeight`) | Truncated site-weight mean bound (`openai/math` `231fff3d` & Appendix A). |
 
-### Remaining External Interfaces (4 / 8) & Community Harvest Tasks
+### Remaining External Interfaces (4 Pure-Mathlib Statements) & Community Sprint Tasks
 
-Stage 2 (`MainTheorem.lean`, `superpolynomial_rough_binary_elliott`, `uniform_quantitative_inverse_theorem`, `dyadic_and_near_full_interval_elliott`) now depends on only **3** external interfaces (`ModFiveThetaInput`, `MRTShortExponentialInput`, `OpenAI007WordwiseTraceAndCutInput`). Stage 1 (`AllScalesEPSMain.lean`) and the moving / twin-rough Liouville & Möbius corollaries depend on **4** (`+ ColemanVKPrimeSumInput`).
+With G2 and G3 formally discharged internally (`oai007Input_of_wordwiseTrace`), Stage 2 (`MainTheorem.lean`, `superpolynomial_rough_binary_elliott`, `uniform_quantitative_inverse_theorem`, `dyadic_and_near_full_interval_elliott`) now depends on only **3** remaining statements (`ModFiveThetaInput`, `MRTShortExponentialInput`, and G1 `wordwise_trace` of `OpenAI007WordwiseTraceAndCutInput`). Stage 1 (`AllScalesEPSMain.lean`) and the moving / twin-rough Liouville & Möbius corollaries depend on **4** (`+ ColemanVKPrimeSumInput`).
 
-All 4 remaining interfaces have been decomposed into **6 standalone pure-Mathlib Lean 4 tasks** published live on the Goldbach `erdos` desk, with zero-friction one-line harvest glue verified in [`Community/HarvestStatements.lean`](lean/AllScalesEPSElliott/Community/HarvestStatements.lean), [`Community/HarvestGlue.lean`](lean/AllScalesEPSElliott/Community/HarvestGlue.lean), and [`Community/HarvestAssembly.lean`](lean/AllScalesEPSElliott/Community/HarvestAssembly.lean) (character-for-character matched to the published statements):
+| # | Lean `Prop` Interface | Published Result | `erdos` Task (`goldbach.tech`) | Pure-Mathlib Status |
+|---|---|---|---|---|
+| 1 | `ModFiveThetaInput` | PNT mod 5: $\theta(x; 5, a) = \frac{x}{4} + O(xe^{-c\sqrt{\log x}})$, Koukoulopoulos (2019), Thm. 12.1 | [`L-erdos-eps-mod-five-theta`](https://www.goldbach.tech/problems/erdos/?lang=zh&lemma=L-erdos-eps-mod-five-theta) | GRH-conditional proof exists in `goldbach-proofs` (`EpsModFiveTheta.lean`, via `grh-lean`); kept open here for pure unconditional Mathlib. |
+| 2 | `ColemanVKPrimeSumInput` | Vinogradov–Korobov / Coleman prime sum (1990), Thm. 2 + Siegel's theorem | [`L-erdos-eps-coleman-vk-prime-sum`](https://www.goldbach.tech/problems/erdos/?lang=zh&lemma=L-erdos-eps-coleman-vk-prime-sum) | GRH-conditional proof exists in `goldbach-proofs` (`EpsColemanVkPrimeSum.lean`, via `grh-lean`); kept open here for pure unconditional Mathlib. |
+| 3 | `MRTShortExponentialInput` | MRT short exponential sums, Matomäki–Radziwiłł–Tao (2015 / `arXiv:1503.05121v3`), Thm. 1.7 | [`L-erdos-eps-mrt-short-exponential`](https://www.goldbach.tech/problems/erdos/?lang=zh&lemma=L-erdos-eps-mrt-short-exponential) | Open — split into 4 parallel pure-Mathlib sub-tasks (M1–M4) below. |
+| 4 | `OpenAI007WordwiseTraceAndCutInput` (G1 only) | Unphased nonbacktracking wordwise trace moment (`openai/math` `231fff3d` & Appendix A; G2 & G3 already discharged) | [`L-erdos-eps-oai007-wordwise-trace`](https://www.goldbach.tech/problems/erdos/?lang=zh&lemma=L-erdos-eps-oai007-wordwise-trace) | Open — split into 4 parallel pure-Mathlib sub-tasks (W1–W4) below. |
 
-| # | Lean `Prop` Interface | Published Result | Live Pure-Mathlib `erdos` Task (`goldbach.tech`) |
+To accelerate pure-Mathlib closure of the two remaining open analytic statements (`MRTShortExponentialInput` and `OpenAI007` G1), we have published **8 parallel pure-Mathlib sub-tasks** (`scripts/erdos_sprint_splits.json`, accepted by the `goldbach.tech` Lean worker):
+
+| Sub-Task | Parent Interface | Mathematical Role | Live `erdos` Task (`goldbach.tech`) |
 |---|---|---|---|
-| 1 | `ModFiveThetaInput` | PNT mod 5: $\theta(x; 5, a) = \frac{x}{4} + O(xe^{-c\sqrt{\log x}})$, Koukoulopoulos (2019), Thm. 12.1 | [`L-erdos-eps-mod-five-theta`](https://www.goldbach.tech/problems/erdos/?lang=zh&lemma=L-erdos-eps-mod-five-theta) |
-| 2 | `MRTShortExponentialInput` | MRT short exponential sums, Matomäki–Radziwiłł–Tao (2015 / `arXiv:1503.05121v3`), Thm. 1.7 | [`L-erdos-eps-mrt-short-exponential`](https://www.goldbach.tech/problems/erdos/?lang=zh&lemma=L-erdos-eps-mrt-short-exponential) |
-| 3 | `ColemanVKPrimeSumInput` | Vinogradov–Korobov / Coleman prime sum (1990), Thm. 2 + Siegel's theorem | [`L-erdos-eps-coleman-vk-prime-sum`](https://www.goldbach.tech/problems/erdos/?lang=zh&lemma=L-erdos-eps-coleman-vk-prime-sum) |
-| 4a | `OpenAI007WordwiseTraceAndCutInput` (G1) | Unphased nonbacktracking wordwise trace moment (`openai/math` `231fff3d` & Appendix A) | [`L-erdos-eps-oai007-wordwise-trace`](https://www.goldbach.tech/problems/erdos/?lang=zh&lemma=L-erdos-eps-oai007-wordwise-trace) |
-| 4b | `OpenAI007WordwiseTraceAndCutInput` (G2) | Unphased deleted-envelope cut bound (`openai/math` `231fff3d` & Appendix A) | [`L-erdos-eps-oai007-deleted-envelope`](https://www.goldbach.tech/problems/erdos/?lang=zh&lemma=L-erdos-eps-oai007-deleted-envelope) |
-| 4c | `OpenAI007WordwiseTraceAndCutInput` (G3) | Truncated site-weight mean bound (`openai/math` `231fff3d` & Appendix A) | [`L-erdos-eps-oai007-truncated-site-weight`](https://www.goldbach.tech/problems/erdos/?lang=zh&lemma=L-erdos-eps-oai007-truncated-site-weight) |
+| M1 | `MRTShortExponentialInput` | Quantitative Halász mean-value theorem (`MRT §2`) | [`L-erdos-eps-mrt-halasz-bound`](https://www.goldbach.tech/problems/erdos/?lang=zh&lemma=L-erdos-eps-mrt-halasz-bound) |
+| M2 | `MRTShortExponentialInput` | Complex short-interval $L^2$ variance (`MRT Thm. A.1`) | [`L-erdos-eps-mrt-l2-short-variance`](https://www.goldbach.tech/problems/erdos/?lang=zh&lemma=L-erdos-eps-mrt-l2-short-variance) |
+| M3 | `MRTShortExponentialInput` | Major-arc half of MRT Thm. 1.7 ($|\alpha - a/q| \le Q/H$) | [`L-erdos-eps-mrt-major-arc`](https://www.goldbach.tech/problems/erdos/?lang=zh&lemma=L-erdos-eps-mrt-major-arc) |
+| M4 | `MRTShortExponentialInput` | Minor-arc half of MRT Thm. 1.7 (Ramaré identity + dispersion; M3 + M4 close MRT Thm. 1.7 directly) | [`L-erdos-eps-mrt-minor-arc`](https://www.goldbach.tech/problems/erdos/?lang=zh&lemma=L-erdos-eps-mrt-minor-arc) |
+| W1 | `OpenAI007` G1 (`wordwise_trace`) | Uniform finite-residue $AC^0$ circuit comparison (Braverman 2010 / `007 §02`) | [`L-erdos-eps-oai007-finite-residue-law`](https://www.goldbach.tech/problems/erdos/?lang=zh&lemma=L-erdos-eps-oai007-finite-residue-law) |
+| W2 | `OpenAI007` G1 (`wordwise_trace`) | Random-prime divisibility rank probability bound (`007 §05`, `q:rank-probability`) | [`L-erdos-eps-oai007-random-prime-rank`](https://www.goldbach.tech/problems/erdos/?lang=zh&lemma=L-erdos-eps-oai007-random-prime-rank) |
+| W3 | `OpenAI007` G1 (`wordwise_trace`) | Nonzero discrete mixed difference $\implies$ minimal active witness cover (`007 §05`, `q:witness-cover`) | [`L-erdos-eps-oai007-witness-cover`](https://www.goldbach.tech/problems/erdos/?lang=zh&lemma=L-erdos-eps-oai007-witness-cover) |
+| W4 | `OpenAI007` G1 (`wordwise_trace`) | Low-rank quotient incidence forest coding pattern bound (`007 §06`, `q:forest-code`) | [`L-erdos-eps-oai007-forest-coding`](https://www.goldbach.tech/problems/erdos/?lang=zh&lemma=L-erdos-eps-oai007-forest-coding) |
 
-Once community proofs of these 6 statements are available, importing them into `HarvestAssembly.lean` closes all **20** headline harvest master theorems across Stage 2, Stage 1 EPS, and the full all-scales two-point application sweep (`harvest_binary_elliott_joint`, `harvest_binary_elliott_symmetric`, `harvest_superpolynomial_rough_binary_elliott`, `harvest_quantitative_inverse`, `harvest_closed_interval_elliott`, `harvest_closed_interval_elliott_symmetric`, `harvest_moving_liouville_mobius`, `harvest_superpolynomial_rough_liouville_mobius`, `harvest_all_scales_eps_bigOmega`, `harvest_all_scales_eps_omega`, `harvest_all_scales_eps_tau`, `harvest_joint_mod_q_equidistribution`, `harvest_prime_count_mod_q`, `harvest_liouville_sign_patterns`, `harvest_mobius_sign_patterns`, `harvest_all_scales_eps_piltz_divisor`, `harvest_all_scales_shifted_ap_piltz_divisor`, `harvest_moving_shift_omega_llt`, `harvest_shifted_ap_bigOmega_llt`, `harvest_2d_joint_llt`) unconditionally with zero type conversion.
+All **20** headline harvest master theorems in [`Community/HarvestAssembly.lean`](lean/AllScalesEPSElliott/Community/HarvestAssembly.lean) now drop `hCut` and `hSite` completely and take only the 3 (Stage 2) or 4 (Stage 1 & Applications) remaining statements (`harvest_binary_elliott_joint`, `harvest_binary_elliott_symmetric`, `harvest_superpolynomial_rough_binary_elliott`, `harvest_quantitative_inverse`, `harvest_closed_interval_elliott`, `harvest_closed_interval_elliott_symmetric`, `harvest_moving_liouville_mobius`, `harvest_superpolynomial_rough_liouville_mobius`, `harvest_all_scales_eps_bigOmega`, `harvest_all_scales_eps_omega`, `harvest_all_scales_eps_tau`, `harvest_joint_mod_q_equidistribution`, `harvest_prime_count_mod_q`, `harvest_liouville_sign_patterns`, `harvest_mobius_sign_patterns`, `harvest_all_scales_eps_piltz_divisor`, `harvest_all_scales_shifted_ap_piltz_divisor`, `harvest_moving_shift_omega_llt`, `harvest_shifted_ap_bigOmega_llt`, `harvest_2d_joint_llt`) with zero type conversion.
 
 ---
 
@@ -145,10 +156,10 @@ Once community proofs of these 6 statements are available, importing them into `
 Toolchain: Lean `v4.36.0` ([`lean-toolchain`](lean-toolchain)), Mathlib commit `fc4f59e5` ([`lake-manifest.json`](lake-manifest.json)).
 
 ```bash
-# 1. Full build (196 library modules, 43,441 lines, 18,644 jobs, 0 errors, 0 warnings)
+# 1. Full build (204 library modules, 51,782 lines, 18,660 jobs, 0 errors, 0 warnings)
 lake build
 
-# 2. Exhaustive #print axioms audit (2,332 distinct public kernel theorems + 49 explicit targets;
+# 2. Exhaustive #print axioms audit (2,465 distinct public kernel theorems + 52 explicit targets;
 #    every theorem strictly in {propext, Classical.choice, Quot.sound})
 lake env lean lean/AllScalesEPSElliott/VerifyAll.lean
 
@@ -167,7 +178,7 @@ python3 -I -B scripts/verify_stage2_redteam.py
 
 ## Acknowledgments
 
-We gratefully acknowledge the contributors of [`CGandGameEngineLearner/goldbach-proofs`](https://github.com/CGandGameEngineLearner/goldbach-proofs) (Apache-2.0 License, commit `b8f12b89085a8e17c41dca5b8c5e281e3284838a`). Our formal discharges of `MertensInput`, `FundamentalSieveLemmaInput`, and `SmoothNumberTailInput` build directly on their formally verified Lean 4 modules `PrimeDistributionChebyshev`, `KcOmegaFundamentalSieve`, and `CanfieldErdosPomerance1983SmoothNumbersUniform` (together with `AnalyticToolsSummationAbel` and `AnalyticToolsSummationEulerMaclaurin`), vendored under [`lean/AllScalesEPSElliott/Community/GoldbachProofs/`](lean/AllScalesEPSElliott/Community/GoldbachProofs/) with full upstream attribution and license preservation.
+We gratefully acknowledge the contributors of [`CGandGameEngineLearner/goldbach-proofs`](https://github.com/CGandGameEngineLearner/goldbach-proofs) (Apache-2.0 License, commits `b8f12b89085a8e17c41dca5b8c5e281e3284838a` and `22b6047970b32bf741b4381b3250bb02f847ca40`). Our pure-Mathlib formal discharges of `MertensInput`, `FundamentalSieveLemmaInput`, `SmoothNumberTailInput`, and components G2 (`deleted_envelope`) and G3 (`truncated_site_weight`) of `OpenAI007WordwiseTraceAndCutInput` build directly on their formally verified Lean 4 modules `PrimeDistributionChebyshev`, `KcOmegaFundamentalSieve`, `CanfieldErdosPomerance1983SmoothNumbersUniform`, `EpsOai007TruncatedSiteWeight`, and `EpsOai007DeletedEnvelope` (with its 5 sub-modules `Defs`, `DegBounds`, `PrimeCosine`, `DensBound`, `RareWalks`, together with `AnalyticToolsSummationAbel` and `AnalyticToolsSummationEulerMaclaurin`), vendored under [`lean/AllScalesEPSElliott/Community/GoldbachProofs/`](lean/AllScalesEPSElliott/Community/GoldbachProofs/) with full upstream attribution and license preservation.
 
 ---
 
@@ -179,11 +190,11 @@ We gratefully acknowledge the contributors of [`CGandGameEngineLearner/goldbach-
 │   ├── refs.bib                          # Bibliography
 │   └── main.pdf                          # Compiled PDF
 ├── lean/
-│   ├── AllScalesEPSElliott.lean          # Root library file (196 library modules)
+│   ├── AllScalesEPSElliott.lean          # Root library file (204 library modules)
 │   └── AllScalesEPSElliott/
 │       ├── Defs.lean                     # Core definitions
-│       ├── LiteratureInputs.lean         # 8 typed Prop interfaces (4 discharged, 4 remaining; 0 custom axioms)
-│       ├── Community/                    # 4 formal discharges, vendored GoldbachProofs (Apache-2.0), & HarvestGlue/Assembly (20 harvest theorems)
+│       ├── LiteratureInputs.lean         # 8 typed Prop interfaces (4 full + G2/G3 discharged, 4 remaining; 0 custom axioms)
+│       ├── Community/                    # 4 full + G2/G3 pure-Mathlib discharges, vendored GoldbachProofs (Apache-2.0), & HarvestGlue/Assembly (20 harvest theorems)
 │       ├── TruncatedPadding/             # Q_C mass retention, piecewise O(L^-1) anti-concentration, non-coprime errors
 │       ├── DirectedSpectral/             # Hermitian split, 4-site counterexample, wordwise HS bound, noncommuting transfer, Schur, padding induction
 │       ├── HighFrequency/                # 3-regime phase distance, rough box sieve & 4th moment, rough MRT shift correlation
@@ -191,9 +202,10 @@ We gratefully acknowledge the contributors of [`CGandGameEngineLearner/goldbach-
 │       ├── Stage2Elliott/                # Elementary Case 1, good bands, tilted P^eff, moving centering, MainTheorem, SymmetricElliott, IntervalPhaseDecay, RoughNumberElliott, Corollaries, 5 counterexamples
 │       ├── Assembly/                     # Dyadic-to-prefix telescoping & AllScalesEPSMain (4 EPS crown theorems)
 │       ├── Applications/                 # 39 modules: mod-(q1,q2) equidistribution, 4 Liouville/Möbius sign patterns, k-fold Piltz d_k(n)=d_k(n+h) on APs, moving-shift ω & shifted Ω LLTs, 2D joint Erdős–Kac LLT O(U^-9/8)
-│       └── VerifyAll.lean                # Automated kernel axiom verifier across all 2,332 public kernel theorems
+│       └── VerifyAll.lean                # Automated kernel axiom verifier across all 2,465 public kernel theorems
 ├── scripts/
 │   ├── erdos_literature_tasks.json       # Exact 6 pure-Mathlib tasks published on goldbach.tech/problems/erdos/
+│   ├── erdos_sprint_splits.json          # 8 parallel pure-Mathlib sprint sub-tasks for MRT Thm. 1.7 (M1–M4) & OpenAI 007 G1 (W1–W4)
 │   ├── verify_stage1_math.py             # Stage 1 sanity verifier
 │   └── verify_stage2_redteam.py          # Stage 2 red-team & counterexample verifier
 ├── docs/STAGE1_ALL_SCALES_EPS_PROOF.md   # Stage 1 blueprint
